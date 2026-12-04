@@ -6,64 +6,32 @@
 <meta name="theme-color" content="#101214">
 <title>Phatarian — Web Lighting Studio</title>
 <style>
-:root{
-  --bg:#101214;--panel:#171a1d;--panel2:#1d2125;--line:#2b3137;
-  --text:#e8ecef;--muted:#8e989f;--accent:#78c7c2;--danger:#e17b78;
-  --field:#111416;--radius:8px;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden}
-button,input,select{font:inherit}
-button{background:#252b30;border:1px solid #343c43;color:var(--text);padding:8px 11px;border-radius:6px;cursor:pointer}
-button:hover{border-color:var(--accent);color:#fff}
-button.primary{background:#315b59;border-color:#477d79}
-button.danger{color:#f0a09d}
-button:disabled{opacity:.4;cursor:not-allowed}
-input,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:5px;color:var(--text);padding:7px}
-input[type="range"]{padding:0;accent-color:var(--accent)}
-input[type="color"]{height:32px;padding:3px}
-label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
-.topbar{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);background:#131619}
-.brand{font-weight:700;letter-spacing:.08em}.brand span{color:var(--accent)}
-.top-actions{display:flex;gap:7px;align-items:center}
-.layout{height:calc(100vh - 54px);display:grid;grid-template-columns:270px minmax(300px,1fr) 300px}
-.sidebar{background:var(--panel);overflow:auto;padding:13px;border-right:1px solid var(--line)}
-.sidebar.right{border-right:0;border-left:1px solid var(--line)}
-.viewport-wrap{position:relative;min-width:0;background:#202529}
-#viewport{position:absolute;inset:0}
-#viewport canvas{display:block;width:100%;height:100%}
-.viewport-label{position:absolute;top:12px;left:14px;color:#d7dddf;background:#111a;padding:6px 9px;border:1px solid #ffffff18;border-radius:5px;pointer-events:none;font-size:11px;letter-spacing:.05em}
-.viewport-bottom{position:absolute;bottom:12px;left:14px;color:#aab3b8;background:#111a;padding:6px 9px;border-radius:5px;font-size:11px;pointer-events:none}
-.section{border-bottom:1px solid var(--line);padding:0 0 14px;margin-bottom:14px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#c5cdd1;margin:0}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-.row.three{grid-template-columns:1fr 1fr 1fr}
-.field{min-width:0}
-.checkline{display:flex;align-items:center;gap:8px;color:var(--muted);margin:8px 0}
-.checkline input{width:auto;accent-color:var(--accent)}
-.full{width:100%}
-.small{font-size:11px;color:var(--muted)}
-.filebox{border:1px dashed #465158;border-radius:7px;padding:12px;text-align:center;color:var(--muted);cursor:pointer}
-.filebox:hover{border-color:var(--accent)}
-.filebox input{display:none}
-.list{display:flex;flex-direction:column;gap:5px}
-.list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);padding:8px;border:1px solid transparent;border-radius:6px;cursor:pointer}
-.list-item.active{border-color:var(--accent);background:#21302f}
-.list-item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pill{font-size:10px;color:var(--muted);border:1px solid var(--line);padding:2px 5px;border-radius:4px}
-.two-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-hr{border:0;border-top:1px solid var(--line);margin:12px 0}
-#status{position:fixed;bottom:12px;right:316px;background:#151b;color:#dbe6e5;border:1px solid #ffffff20;border-radius:6px;padding:7px 10px;font-size:11px;pointer-events:none;opacity:0;transition:opacity .2s}
-#status.show{opacity:1}
-#empty{position:absolute;inset:0;display:grid;place-items:center;color:#9ca7ac;pointer-events:none;text-align:center}
-@media(max-width:900px){
- body{overflow:auto}.layout{height:auto;min-height:calc(100vh - 54px);grid-template-columns:1fr}
- .sidebar{border:0;border-bottom:1px solid var(--line);max-height:none}
- .viewport-wrap{height:58vh;min-height:360px;grid-row:1}
- .sidebar.right{border:0;border-top:1px solid var(--line)}
- #status{right:12px}
-}
+:root{--bg:#101214;--panel:#171a1d;--panel2:#1d2226;--line:#30383e;--text:#e8edef;--muted:#929da3;--accent:#79c9c2;--danger:#e17b78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit}button{background:#252c31;border:1px solid #394249;color:var(--text);padding:8px 10px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.active,button.primary{background:#315b59;border-color:#4b817c}button.danger{color:#f0a09d}button:disabled{opacity:.4;cursor:not-allowed}
+input,select{width:100%;background:#111517;border:1px solid var(--line);border-radius:5px;color:var(--text);padding:7px}
+input[type=color]{height:32px;padding:3px}input[type=checkbox]{width:auto;accent-color:var(--accent)}label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);background:#131619;gap:12px}
+.brand{font-weight:750;letter-spacing:.09em;white-space:nowrap}.brand span{color:var(--accent)}
+.actions,.toolset{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.toolset{margin-right:auto;margin-left:18px}
+.tool-button{min-width:38px;font-weight:700}.topbar button{padding:7px 9px}
+.layout{height:calc(100vh - 56px);display:grid;grid-template-columns:270px minmax(280px,1fr) 300px}
+.sidebar{background:var(--panel);overflow:auto;padding:13px;border-right:1px solid var(--line)}.sidebar.right{border:0;border-left:1px solid var(--line)}
+.viewport-wrap{position:relative;min-width:0;min-height:0;background:#202529}#viewport{position:absolute;inset:0}#viewport canvas{display:block;width:100%;height:100%}
+.viewport-label{position:absolute;top:12px;left:14px;background:#111b;color:#dce4e6;padding:6px 9px;border:1px solid #ffffff1c;border-radius:5px;font-size:10px;letter-spacing:.08em;pointer-events:none}
+.viewport-help{position:absolute;bottom:12px;left:14px;background:#111b;color:#b6c0c4;padding:6px 9px;border-radius:5px;font-size:10px;pointer-events:none}
+.section{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#c5cdd1;margin:0}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.row.three{grid-template-columns:repeat(3,1fr)}
+.field{min-width:0}.checkline{display:flex;align-items:center;gap:8px;color:var(--muted);margin:8px 0}.full{width:100%}.small{font-size:11px;color:var(--muted)}
+.filebox{display:block;border:1px dashed #465158;border-radius:7px;padding:11px;text-align:center;color:var(--muted);cursor:pointer}.filebox:hover{border-color:var(--accent)}.filebox input{display:none}
+.list{display:flex;flex-direction:column;gap:5px}.list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);padding:8px;border:1px solid transparent;border-radius:6px;cursor:pointer}
+.list-item.active{border-color:var(--accent);background:#21302f}.list-item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill{font-size:10px;color:var(--muted);border:1px solid var(--line);padding:2px 5px;border-radius:4px}
+.two-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px}hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+#status{position:fixed;bottom:12px;right:316px;background:#151b;color:#dbe6e5;border:1px solid #ffffff25;border-radius:6px;padding:8px 11px;font-size:11px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:10}#status.show{opacity:1}
+kbd{font:10px ui-monospace,monospace;border:1px solid #465158;border-radius:3px;padding:1px 4px;color:#dbe3e5}
+@media(max-width:950px){body{overflow:auto}.layout{height:auto;min-height:calc(100vh - 56px);grid-template-columns:1fr}.viewport-wrap{height:58vh;min-height:360px;grid-row:1}.sidebar,.sidebar.right{border:0;border-bottom:1px solid var(--line)}#status{right:12px}.toolset{margin-left:0}}
+@media(max-width:650px){.topbar{height:auto;min-height:56px;flex-wrap:wrap;padding:9px}.layout{height:auto}.actions{width:100%}.actions button{flex:1}.toolset{order:3;width:100%}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -71,426 +39,385 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">PHATARIAN <span>/</span> WEB LIGHTING STUDIO</div>
-  <div class="top-actions">
-    <button id="resetBtn">Reset scene</button>
-    <button id="pngBtn" class="primary">Render PNG</button>
-    <button id="exportBtn" class="primary">Export JSON</button>
+  <div class="brand">PHATARIAN <span>/</span> LIGHTING STUDIO</div>
+  <div class="toolset" aria-label="Transform tools">
+    <button class="tool-button active" id="toolSelect" title="Select (Q)">Q</button>
+    <button class="tool-button" id="toolMove" title="Move (W)">W</button>
+    <button class="tool-button" id="toolRotate" title="Rotate (E)">E</button>
+    <button class="tool-button" id="toolScale" title="Scale (R)">R</button>
+    <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+  </div>
+  <div class="actions">
+    <button id="resetBtn">Reset</button><button id="pngBtn">Render PNG</button><button id="exportBtn" class="primary">Export JSON</button>
   </div>
 </header>
-
 <main class="layout">
-  <aside class="sidebar">
-    <section class="section">
-      <div class="section-head"><h3>Environment / HDRI</h3></div>
-      <label class="filebox">Load HDR / EXR<input id="hdriFile" type="file" accept=".hdr,.exr"></label>
-      <div id="hdriName" class="small" style="margin-top:7px">No environment loaded</div>
-      <div class="row">
-        <div class="field"><label>Environment intensity</label><input id="envIntensity" type="number" min="0" max="20" step=".1" value="1"></div>
-        <div class="field"><label>Environment rotation (°)</label><input id="envRotation" type="number" step="1" value="0"></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>Background strength</label><input id="bgStrength" type="number" min="0" max="5" step=".1" value="1"></div>
-        <div class="field"><label>Background blur</label><input id="bgBlur" type="number" min="0" max="1" step=".05" value="0"></div>
-      </div>
-      <label class="checkline"><input id="showBackground" type="checkbox" checked> Show HDRI as background</label>
-      <button id="clearHdri" class="full">Clear environment</button>
-    </section>
-
-    <section class="section">
-      <div class="section-head"><h3>Lighting</h3><span class="pill" id="lightCount">0 lights</span></div>
-      <div class="row three">
-        <button data-add="directional">+ Directional</button>
-        <button data-add="point">+ Point</button>
-        <button data-add="spot">+ Spot</button>
-      </div>
-      <div id="lightList" class="list"></div>
-      <div class="small" style="margin-top:8px">Select a light to edit its properties in the right panel.</div>
-    </section>
-
-    <section class="section">
-      <div class="section-head"><h3>Preview Objects</h3></div>
-      <div class="row">
-        <button data-object="sphere">Add sphere</button>
-        <button data-object="cube">Add cube</button>
-      </div>
-      <div class="row">
-        <button data-object="torus">Add torus</button>
-        <button data-object="plane">Add ground</button>
-      </div>
-      <label class="filebox" style="margin-top:8px">Load 3D model (.glb / .gltf)<input id="modelFile" type="file" accept=".glb,.gltf"></label>
-      <div id="objectList" class="list" style="margin-top:9px"></div>
-      <div class="small" style="margin-top:8px">Preview geometry is provided as a lighting target. Import a GLB/GLTF to inspect your own asset.</div>
-    </section>
-
-    <section class="section">
-      <div class="section-head"><h3>Renderer</h3></div>
-      <div class="row">
-        <div class="field"><label>Tone mapping</label><select id="toneMapping"><option value="aces">ACES Filmic</option><option value="neutral">Neutral</option><option value="none">None</option><option value="reinhard">Reinhard</option></select></div>
-        <div class="field"><label>Exposure</label><input id="exposure" type="number" min=".01" max="5" step=".05" value="1"></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>Output quality</label><select id="pixelRatio"><option value="1">1x</option><option value="1.5" selected>1.5x</option><option value="2">2x</option></select></div>
-        <div class="field"><label>Shadow quality</label><select id="shadowQuality"><option value="1024">1024</option><option value="2048" selected>2048</option><option value="4096">4096</option></select></div>
-      </div>
-      <label class="checkline"><input id="shadows" type="checkbox" checked> Enable shadows</label>
-    </section>
-  </aside>
-
-  <section class="viewport-wrap">
-    <div id="viewport"></div>
-    <div class="viewport-label">REALTIME WEBGL VIEWPORT</div>
-    <div class="viewport-bottom">Orbit: drag · Pan: right drag · Zoom: scroll</div>
-    <div id="empty" style="display:none"></div>
+<aside class="sidebar">
+  <section class="section">
+    <div class="section-head"><h3>Environment / HDRI</h3></div>
+    <label class="filebox">Load HDR / EXR<input id="hdriFile" type="file" accept=".hdr,.exr"></label>
+    <div id="hdriName" class="small" style="margin-top:7px">No environment loaded</div>
+    <div class="row">
+      <div class="field"><label>Environment intensity</label><input id="envIntensity" type="number" min="0" max="20" step=".1" value="1"></div>
+      <div class="field"><label>Rotation (°)</label><input id="envRotation" type="number" step="1" value="0"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Background strength</label><input id="bgStrength" type="number" min="0" max="5" step=".1" value="1"></div>
+      <div class="field"><label>Background blur</label><input id="bgBlur" type="number" min="0" max="1" step=".05" value="0"></div>
+    </div>
+    <label class="checkline"><input id="showBackground" type="checkbox" checked> Show HDRI background</label>
+    <button id="clearHdri" class="full">Clear HDRI</button>
   </section>
-
-  <aside class="sidebar right">
-    <section class="section">
-      <div class="section-head"><h3 id="inspectorTitle">Inspector</h3></div>
-      <div id="inspector"><div class="small">Select a light or object to inspect its properties.</div></div>
-    </section>
-    <section class="section">
-      <div class="section-head"><h3>Camera</h3></div>
-      <div class="row">
-        <div class="field"><label>Field of view</label><input id="cameraFov" type="number" min="10" max="120" value="40"></div>
-        <div class="field"><label>Near clip</label><input id="cameraNear" type="number" min=".001" step=".01" value=".1"></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>Far clip</label><input id="cameraFar" type="number" min="10" step="10" value="1000"></div>
-        <div class="field"><label>Focus distance</label><input id="cameraFocus" type="number" min=".1" step=".1" value="7"></div>
-      </div>
-      <button id="cameraReset" class="full">Reset camera view</button>
-    </section>
-    <section class="section">
-      <div class="section-head"><h3>Scene data</h3></div>
-      <div class="small" id="sceneStats">0 objects · 0 lights</div>
-      <hr>
-      <button id="importBtn" class="full">Import scene JSON</button>
-      <input id="jsonFile" type="file" accept=".json,application/json" hidden>
-      <div class="small" style="margin-top:8px">JSON contains scene transforms, light parameters, materials, camera and renderer settings. HDRI image data is external and must be reloaded separately.</div>
-    </section>
-  </aside>
+  <section class="section">
+    <div class="section-head"><h3>Lighting</h3><span class="pill" id="lightCount">0 lights</span></div>
+    <div class="row three">
+      <button data-add="directional">+ Dir</button><button data-add="point">+ Point</button><button data-add="spot">+ Spot</button>
+    </div>
+    <button data-add="area" class="full">+ Area Light</button>
+    <div id="lightList" class="list" style="margin-top:9px"></div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h3>Preview Objects</h3></div>
+    <div class="row"><button data-object="sphere">+ Sphere</button><button data-object="cube">+ Cube</button></div>
+    <div class="row"><button data-object="torus">+ Torus Knot</button><button data-object="plane">+ Ground</button></div>
+    <label class="filebox" style="margin-top:8px">Load 3D model (.glb / .gltf)<input id="modelFile" type="file" accept=".glb,.gltf"></label>
+    <div id="objectList" class="list" style="margin-top:9px"></div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h3>Renderer</h3></div>
+    <div class="row">
+      <div class="field"><label>Tone mapping</label><select id="toneMapping"><option value="aces">ACES Filmic</option><option value="neutral">Neutral</option><option value="none">None</option><option value="reinhard">Reinhard</option></select></div>
+      <div class="field"><label>Exposure</label><input id="exposure" type="number" min=".01" max="5" step=".05" value="1"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Pixel ratio</label><select id="pixelRatio"><option>1</option><option selected>1.5</option><option>2</option></select></div>
+      <div class="field"><label>Shadow map</label><select id="shadowQuality"><option>1024</option><option selected>2048</option><option>4096</option></select></div>
+    </div>
+    <label class="checkline"><input id="shadows" type="checkbox" checked> Enable shadows</label>
+    <label class="checkline"><input id="outlines" type="checkbox" checked> Outlined selected object</label>
+  </section>
+</aside>
+<section class="viewport-wrap">
+  <div id="viewport"></div>
+  <div class="viewport-label">REALTIME WEBGL VIEWPORT</div>
+  <div class="viewport-help"><kbd>Q</kbd> Select · <kbd>W</kbd> Move · <kbd>E</kbd> Rotate · <kbd>R</kbd> Scale · <kbd>Del</kbd> Delete · <kbd>Ctrl Z</kbd> Undo</div>
+</section>
+<aside class="sidebar right">
+  <section class="section">
+    <div class="section-head"><h3 id="inspectorTitle">Inspector</h3></div>
+    <div id="inspector"><div class="small">Select an object or light to edit its properties.</div></div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h3>Camera</h3></div>
+    <div class="row">
+      <div class="field"><label>Field of view</label><input id="cameraFov" type="number" min="10" max="120" value="40"></div>
+      <div class="field"><label>Near clip</label><input id="cameraNear" type="number" min=".001" step=".01" value=".1"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Far clip</label><input id="cameraFar" type="number" min="10" step="10" value="1000"></div>
+      <div class="field"><label>Focus target Y</label><input id="cameraTargetY" type="number" step=".1" value="1"></div>
+    </div>
+    <button id="cameraReset" class="full">Reset camera</button>
+  </section>
+  <section class="section">
+    <div class="section-head"><h3>Scene / Project</h3></div>
+    <div class="small" id="sceneStats">0 objects · 0 lights</div><hr>
+    <button id="importBtn" class="full">Import Scene JSON</button><input id="jsonFile" type="file" accept=".json,application/json" hidden>
+    <div class="small" style="margin-top:8px">JSON exports the scene manifest, Three.js scene graph, transforms, lights, materials, camera and renderer settings. HDRI and external model files remain external assets.</div>
+  </section>
+</aside>
 </main>
-<div id="status"></div>
+<div id="status" role="status"></div>
 
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {TransformControls} from 'three/addons/controls/TransformControls.js';
+import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
+import {EXRLoader} from 'three/addons/loaders/EXRLoader.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import {RectAreaLightHelper} from 'three/addons/helpers/RectAreaLightHelper.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {OutlinePass} from 'three/addons/postprocessing/OutlinePass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
-const $ = id => document.getElementById(id);
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x242a2e);
-const camera = new THREE.PerspectiveCamera(40, 1, .1, 1000);
-camera.position.set(5, 3.2, 7);
-const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x242a2e);
+const camera=new THREE.PerspectiveCamera(40,1,.1,1000);camera.position.set(5,3.2,7);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('viewport').appendChild(renderer.domElement);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0,1,0); controls.enableDamping = true;
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1,0);controls.enableDamping=true;
+const transform=new TransformControls(camera,renderer.domElement);scene.add(transform.getHelper());
+transform.setMode('translate');transform.addEventListener('dragging-changed',e=>{controls.enabled=!e.value;if(e.value)pushUndo('Transform');});
+RectAreaLightUniformsLib.init();
+const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+const outlinePass=new OutlinePass(new THREE.Vector2(1,1),scene,camera);
+outlinePass.edgeStrength=4;outlinePass.edgeGlow=.25;outlinePass.edgeThickness=1.5;
+outlinePass.visibleEdgeColor.set('#8be2da');outlinePass.hiddenEdgeColor.set('#355b59');
+composer.addPass(outlinePass);composer.addPass(new OutputPass());
+const pmrem=new THREE.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();
+let hdriTexture=null,envRT=null,hdriFileName=null,selected=null,lightSerial=0,objectSerial=0;
+const lights=[],objects=[],helpers=new Map(),undoStack=[],redoStack=[];
+let restoring=false,activeTool='select';
+const MAX_HISTORY=40;
 
-const pmrem = new THREE.PMREMGenerator(renderer);
-pmrem.compileEquirectangularShader();
-let hdriTexture=null, envRT=null, hdriFileName=null;
-let selected=null, lightSerial=0, objectSerial=0;
-const lights=[], objects=[];
-const lightHelpers=new Map();
+function toast(msg){const el=$('status');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2800);}
+function resize(){const w=$('viewport').clientWidth,h=$('viewport').clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);composer.setSize(w,h);outlinePass.setSize(w,h);}
+new ResizeObserver(resize).observe($('viewport'));resize();
 
-function toast(message){
-  const el=$('status'); el.textContent=message; el.classList.add('show');
-  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2600);
-}
-function resize(){
-  const w=$('viewport').clientWidth,h=$('viewport').clientHeight;
-  if(!w||!h)return;
-  camera.aspect=w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h,false);
-}
-new ResizeObserver(resize).observe($('viewport')); resize();
-
-function makeMaterial(color=0x9aa5aa,metalness=.65,roughness=.28){
- return new THREE.MeshStandardMaterial({color,metalness,roughness});
-}
-function addObject(type, name){
- let geo, mat=makeMaterial();
+function material(color=0x9aa5aa,metalness=.65,roughness=.28){return new THREE.MeshStandardMaterial({color,metalness,roughness});}
+function addObject(type,name,recordUndo=true){
+ if(recordUndo)pushUndo('Add object');
+ let geo,mat=material();
  if(type==='sphere')geo=new THREE.SphereGeometry(.85,96,64);
  else if(type==='cube')geo=new THREE.BoxGeometry(1.4,1.4,1.4);
  else if(type==='torus')geo=new THREE.TorusKnotGeometry(.65,.22,180,24);
- else if(type==='plane'){geo=new THREE.PlaneGeometry(20,20);mat=new THREE.MeshStandardMaterial({color:0x555b60,roughness:.8,metalness:0});}
- const mesh=new THREE.Mesh(geo,mat);
- mesh.name=name||`${type[0].toUpperCase()+type.slice(1)}_${++objectSerial}`;
+ else if(type==='plane'){geo=new THREE.PlaneGeometry(20,20);mat=new THREE.MeshStandardMaterial({color:0x555b60,roughness:.8});}
+ const mesh=new THREE.Mesh(geo,mat);mesh.name=name||`${type}_${++objectSerial}`;
  if(type==='plane'){mesh.rotation.x=-Math.PI/2;mesh.position.y=-.9;mesh.receiveShadow=true;}
- else {mesh.position.y=.15;mesh.castShadow=true;mesh.receiveShadow=true;}
- mesh.userData.kind='previewObject';
- scene.add(mesh);objects.push(mesh);selectEntity(mesh);refreshLists();return mesh;
+ else{mesh.position.y=.15;mesh.castShadow=true;mesh.receiveShadow=true;}
+ mesh.userData.phatarianType=type;scene.add(mesh);objects.push(mesh);selectEntity(mesh);refreshLists();return mesh;
 }
-addObject('sphere','Preview_Sphere');
-addObject('plane','Ground_Plane');
-selectEntity(null);
-
-function addLight(type){
+function addLight(type,recordUndo=true){
+ if(recordUndo)pushUndo('Add light');
  const name=`${type[0].toUpperCase()+type.slice(1)}_Light_${++lightSerial}`;
  let light;
  if(type==='directional')light=new THREE.DirectionalLight(0xffffff,3);
- if(type==='point')light=new THREE.PointLight(0xffffff,80,20,2);
- if(type==='spot')light=new THREE.SpotLight(0xffffff,120,30,Math.PI/6,.25,2);
- light.name=name; light.position.set(type==='directional'?-3:2,4,3);
- light.castShadow=true;light.shadow.mapSize.set(2048,2048);
- if(type==='directional')light.target.position.set(0,0,0),scene.add(light.target);
+ else if(type==='point')light=new THREE.PointLight(0xffffff,80,20,2);
+ else if(type==='spot')light=new THREE.SpotLight(0xffffff,120,30,Math.PI/6,.25,2);
+ else if(type==='area')light=new THREE.RectAreaLight(0xffffff,5,3,2);
+ light.name=name;light.position.set(type==='directional'?-3:2,4,3);light.castShadow=type!=='area';
+ if(light.isDirectionalLight){light.target.position.set(0,0,0);scene.add(light.target);}
  scene.add(light);lights.push(light);
- const helper=type==='directional'?new THREE.DirectionalLightHelper(light,.35):type==='spot'?new THREE.SpotLightHelper(light):new THREE.PointLightHelper(light,.18);
- scene.add(helper);lightHelpers.set(light,helper);
+ let helper;
+ if(light.isDirectionalLight)helper=new THREE.DirectionalLightHelper(light,.35);
+ else if(light.isSpotLight)helper=new THREE.SpotLightHelper(light);
+ else if(light.isPointLight)helper=new THREE.PointLightHelper(light,.18);
+ else helper=new RectAreaLightHelper(light);
+ scene.add(helper);helpers.set(light,helper);
  selectEntity(light);refreshLists();return light;
 }
-function removeEntity(obj){
- if(!obj)return;
- if(lights.includes(obj)){
-  const i=lights.indexOf(obj);lights.splice(i,1);
-  const h=lightHelpers.get(obj);if(h){scene.remove(h);h.dispose?.();lightHelpers.delete(obj);}
-  if(obj.target)scene.remove(obj.target);
- }else{
-  const i=objects.indexOf(obj);if(i>=0)objects.splice(i,1);
-  obj.geometry?.dispose(); if(Array.isArray(obj.material))obj.material.forEach(m=>m.dispose());else obj.material?.dispose();
- }
- scene.remove(obj);selectEntity(null);refreshLists();
+function removeEntity(obj,recordUndo=true){
+ if(!obj)return;if(recordUndo)pushUndo('Delete');
+ if(lights.includes(obj)){lights.splice(lights.indexOf(obj),1);const h=helpers.get(obj);if(h){scene.remove(h);h.dispose?.();helpers.delete(obj);}if(obj.target)scene.remove(obj.target);}
+ else{const i=objects.indexOf(obj);if(i>=0)objects.splice(i,1);}
+ scene.remove(obj);transform.detach();selectEntity(null);refreshLists();
 }
-function selectEntity(obj){selected=obj;renderInspector();refreshLists();}
+function selectEntity(obj){selected=obj;transform.detach();if(obj&&obj!==scene)transform.attach(obj);outlinePass.selectedObjects=obj&&obj.isObject3D&&obj.isMesh?[obj]:obj?.isGroup?obj.children.filter(c=>c.isMesh):[];renderInspector();refreshLists();}
 function refreshLists(){
- $('lightList').innerHTML='';$('objectList').innerHTML='';
- lights.forEach(l=>addListItem($('lightList'),l,'LIGHT'));
- objects.forEach(o=>addListItem($('objectList'),o,'OBJECT'));
- $('lightCount').textContent=`${lights.length} lights`;
- $('sceneStats').textContent=`${objects.length} objects · ${lights.length} lights`;
+ $('lightList').replaceChildren();$('objectList').replaceChildren();
+ lights.forEach(l=>listItem($('lightList'),l,'LIGHT'));objects.forEach(o=>listItem($('objectList'),o,'OBJECT'));
+ $('lightCount').textContent=`${lights.length} lights`;$('sceneStats').textContent=`${objects.length} objects · ${lights.length} lights`;
 }
-function addListItem(parent,obj,type){
- const item=document.createElement('div');item.className='list-item'+(selected===obj?' active':'');
- const nm=document.createElement('span');nm.className='name';nm.textContent=obj.name;
- const tag=document.createElement('span');tag.className='pill';tag.textContent=type;
- item.append(nm,tag);item.onclick=()=>selectEntity(obj);parent.appendChild(item);
+function listItem(parent,obj,tag){const el=document.createElement('div');el.className='list-item'+(selected===obj?' active':'');const n=document.createElement('span');n.className='name';n.textContent=obj.name;const p=document.createElement('span');p.className='pill';p.textContent=tag;el.append(n,p);el.onclick=()=>selectEntity(obj);parent.append(el);}
+function updateHelpers(){for(const [l,h] of helpers){h.update?.();if(l.isRectAreaLight)h.update?.();}}
+function addField(label,value,onChange,type='number',step){
+ const w=document.createElement('div');w.className='field';const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type=type;
+ if(type==='color')input.value='#'+new THREE.Color(value).getHexString();else if(type==='checkbox')input.checked=!!value;else input.value=value;
+ if(step!==undefined)input.step=step;
+ input.onchange=()=>{pushUndo(`Edit ${label}`);onChange(type==='color'?input.value:type==='checkbox'?input.checked:Number(input.value));};w.append(l,input);return w;
 }
-function vecEditor(title,vec,onChange,step=.1){
- const wrap=document.createElement('div');wrap.className='section';
- const head=document.createElement('div');head.className='small';head.textContent=title;wrap.append(head);
- const row=document.createElement('div');row.className='row three';
- ['X','Y','Z'].forEach((axis,i)=>{
-  const f=document.createElement('div');f.className='field';
-  const l=document.createElement('label');l.textContent=axis;
-  const input=document.createElement('input');input.type='number';input.step=step;input.value=Number(vec.getComponent(i).toFixed(3));
-  input.onchange=()=>onChange(i,Number(input.value)||0);
-  f.append(l,input);row.append(f);
- });wrap.append(row);return wrap;
+function row(...items){const r=document.createElement('div');r.className='row';items.forEach(x=>r.append(x));return r;}
+function vectorEditor(title,vec,apply,step=.1){
+ const box=document.createElement('div');box.style.margin='10px 0';const l=document.createElement('label');l.textContent=title;box.append(l);const r=document.createElement('div');r.className='row three';
+ ['X','Y','Z'].forEach((axis,i)=>{const w=document.createElement('div');const lab=document.createElement('label');lab.textContent=axis;const inp=document.createElement('input');inp.type='number';inp.step=step;inp.value=vec.getComponent(i).toFixed(3);inp.onchange=()=>{pushUndo(title);apply(i,Number(inp.value)||0);updateHelpers();};w.append(lab,inp);r.append(w);});box.append(r);return box;
 }
-function field(label,value,onChange,type='number',extra={}){
- const wrap=document.createElement('div');wrap.className='field';
- const l=document.createElement('label');l.textContent=label;
- const input=document.createElement('input');input.type=type;
- if(type==='color')input.value='#'+new THREE.Color(value).getHexString();else input.value=value;
- Object.assign(input,extra);
- input.onchange=()=>onChange(type==='color'?input.value:(type==='checkbox'?input.checked:Number(input.value)));
- wrap.append(l,input);return wrap;
-}
-function selectField(label,value,options,onChange){
- const wrap=document.createElement('div');wrap.className='field';const l=document.createElement('label');l.textContent=label;
- const s=document.createElement('select');options.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.append(o)});
- s.value=value;s.onchange=()=>onChange(s.value);wrap.append(l,s);return wrap;
-}
-function rowOf(...children){const r=document.createElement('div');r.className='row';children.forEach(c=>r.append(c));return r;}
 function renderInspector(){
- const root=$('inspector');root.innerHTML='';
- if(!selected){$('inspectorTitle').textContent='Inspector';root.innerHTML='<div class="small">Select a light or object to inspect its properties.</div>';return;}
- $('inspectorTitle').textContent=lights.includes(selected)?'Light properties':'Object properties';
- root.append(field('Name',selected.name,v=>{selected.name=v;refreshLists()},'text'));
- root.append(vecEditor('Position',selected.position,(i,v)=>{selected.position.setComponent(i,v);updateHelpers()}));
- if(!lights.includes(selected)){
-  root.append(vecEditor('Rotation (°)',new THREE.Vector3(THREE.MathUtils.radToDeg(selected.rotation.x),THREE.MathUtils.radToDeg(selected.rotation.y),THREE.MathUtils.radToDeg(selected.rotation.z)),(i,v)=>{selected.rotation.setComponent(i,THREE.MathUtils.degToRad(v));}));
-  root.append(vecEditor('Scale',selected.scale,(i,v)=>selected.scale.setComponent(i,v)));
-  if(selected.material?.color){
-   root.append(rowOf(field('Base color',selected.material.color.getHex(),v=>selected.material.color.set(v),'color'),
-    field('Metalness',selected.material.metalness??0,v=>selected.material.metalness=v)));
-   root.append(rowOf(field('Roughness',selected.material.roughness??.5,v=>selected.material.roughness=v)));
-  }
+ const root=$('inspector');root.replaceChildren();
+ if(!selected){$('inspectorTitle').textContent='Inspector';root.innerHTML='<div class="small">Select an object or light to edit its properties.</div>';return;}
+ const isLight=lights.includes(selected);$('inspectorTitle').textContent=isLight?'Light properties':'Object properties';
+ root.append(addField('Name',selected.name,v=>{selected.name=v;refreshLists()},'text'));
+ root.append(vectorEditor('Position',selected.position,(i,v)=>selected.position.setComponent(i,v)));
+ if(isLight){
+  root.append(row(addField('Color',selected.color.getHex(),v=>{selected.color.set(v);updateHelpers()},'color'),
+   addField('Intensity',selected.intensity,v=>selected.intensity=v,'number','.1')));
+  if(selected.isPointLight||selected.isSpotLight)root.append(row(addField('Distance',selected.distance,v=>selected.distance=v),addField('Decay',selected.decay,v=>selected.decay=v)));
+  if(selected.isSpotLight)root.append(row(addField('Spot angle (°)',THREE.MathUtils.radToDeg(selected.angle),v=>selected.angle=THREE.MathUtils.degToRad(v)),addField('Penumbra',selected.penumbra,v=>selected.penumbra=v)));
+  if(selected.isRectAreaLight)root.append(row(addField('Width',selected.width,v=>selected.width=v),addField('Height',selected.height,v=>selected.height=v)));
+  if(selected.target)root.append(vectorEditor('Target position',selected.target.position,(i,v)=>selected.target.position.setComponent(i,v)));
+  if(selected.shadow)root.append(addField('Cast shadow',selected.castShadow,v=>selected.castShadow=v,'checkbox'));
  }else{
-  root.append(rowOf(field('Color',selected.color.getHex(),v=>{selected.color.set(v);updateHelpers()},'color'),
-   field('Intensity',selected.intensity,v=>selected.intensity=v)));
-  if(selected.distance!==undefined)root.append(rowOf(field('Distance',selected.distance,v=>selected.distance=v),
-   field('Decay',selected.decay,v=>selected.decay=v)));
-  if(selected.angle!==undefined)root.append(rowOf(field('Spot angle (°)',THREE.MathUtils.radToDeg(selected.angle),v=>{selected.angle=THREE.MathUtils.degToRad(v);updateHelpers()}),
-   field('Penumbra',selected.penumbra,v=>selected.penumbra=v)));
-  root.append(rowOf(field('Cast shadow',selected.castShadow,v=>{selected.castShadow=v;},'checkbox'),
-   field('Shadow map',selected.shadow.mapSize.width,v=>{selected.shadow.mapSize.set(v,v);selected.shadow.map?.dispose();selected.shadow.needsUpdate=true},'number',{step:512})));
-  if(selected.target)root.append(vecEditor('Target position',selected.target.position,(i,v)=>{selected.target.position.setComponent(i,v);updateHelpers()}));
+  root.append(vectorEditor('Rotation (°)',new THREE.Vector3(THREE.MathUtils.radToDeg(selected.rotation.x),THREE.MathUtils.radToDeg(selected.rotation.y),THREE.MathUtils.radToDeg(selected.rotation.z)),(i,v)=>selected.rotation.setComponent(i,THREE.MathUtils.degToRad(v))));
+  root.append(vectorEditor('Scale',selected.scale,(i,v)=>selected.scale.setComponent(i,v)));
+  if(selected.material?.color)root.append(row(addField('Base color',selected.material.color.getHex(),v=>selected.material.color.set(v),'color'),
+   addField('Metalness',selected.material.metalness??0,v=>selected.material.metalness=v),addField('Roughness',selected.material.roughness??.5,v=>selected.material.roughness=v)));
  }
- const actions=document.createElement('div');actions.className='two-buttons';
- const duplicate=document.createElement('button');duplicate.textContent='Duplicate';
- duplicate.onclick=()=>duplicateEntity(selected);
- const remove=document.createElement('button');remove.className='danger';remove.textContent='Delete';
- remove.onclick=()=>removeEntity(selected);
- actions.append(duplicate,remove);root.append(actions);
+ const actions=document.createElement('div');actions.className='two-buttons';const dup=document.createElement('button');dup.textContent='Duplicate';dup.onclick=()=>duplicateEntity(selected);
+ const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=()=>removeEntity(selected);actions.append(dup,del);root.append(actions);
 }
-function updateHelpers(){for(const h of lightHelpers.values())h.update?.();}
 function duplicateEntity(obj){
- if(lights.includes(obj)){
-  const type=obj.isDirectionalLight?'directional':obj.isSpotLight?'spot':'point';
-  const copy=addLight(type);copy.copy(obj);copy.name=obj.name+'_Copy';copy.position.x+=.5;
- }else{
-  const copy=obj.clone();copy.name=obj.name+'_Copy';copy.geometry=obj.geometry.clone();copy.material=obj.material.clone();copy.position.x+=.5;scene.add(copy);objects.push(copy);selectEntity(copy);
- }
+ if(!obj)return;pushUndo('Duplicate');
+ if(lights.includes(obj)){const type=obj.isDirectionalLight?'directional':obj.isSpotLight?'spot':obj.isRectAreaLight?'area':'point';const cp=addLight(type,false);cp.copy(obj);cp.name=obj.name+'_Copy';cp.position.x+=.5;}
+ else{const cp=obj.clone(true);cp.name=obj.name+'_Copy';cp.position.x+=.5;scene.add(cp);objects.push(cp);selectEntity(cp);}
  refreshLists();
 }
+function setTool(mode){
+ activeTool=mode;document.querySelectorAll('.tool-button').forEach(b=>b.classList.remove('active'));
+ $('tool'+({select:'Select',translate:'Move',rotate:'Rotate',scale:'Scale'}[mode])).classList.add('active');
+ if(mode==='select')transform.detach();else transform.setMode(mode);
+}
+$('toolSelect').onclick=()=>setTool('select');$('toolMove').onclick=()=>setTool('translate');$('toolRotate').onclick=()=>setTool('rotate');$('toolScale').onclick=()=>setTool('scale');
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addLight(b.dataset.add));
 document.querySelectorAll('[data-object]').forEach(b=>b.onclick=()=>addObject(b.dataset.object));
-function refreshEnv(){
+
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(e.button!==0||transform.dragging)return;
+ const rect=renderer.domElement.getBoundingClientRect();pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects([...objects,...lights],true);
+ if(hits.length){let o=hits[0].object;while(o.parent&&o.parent!==scene)o=o.parent;if(objects.includes(o)||lights.includes(o))selectEntity(o);}
+ else if(activeTool==='select')selectEntity(null);
+});
+
+function refreshEnvironment(){
  const intensity=Number($('envIntensity').value)||0,rot=THREE.MathUtils.degToRad(Number($('envRotation').value)||0);
- scene.environmentRotation.set(0,rot,0);scene.backgroundRotation.set(0,rot,0);
- scene.environmentIntensity=intensity;
- scene.backgroundIntensity=Number($('bgStrength').value)||0;
- scene.backgroundBlurriness=Number($('bgBlur').value)||0;
+ scene.environmentRotation.set(0,rot,0);scene.backgroundRotation.set(0,rot,0);scene.environmentIntensity=intensity;
+ scene.backgroundIntensity=Number($('bgStrength').value)||0;scene.backgroundBlurriness=Number($('bgBlur').value)||0;
  scene.background=$('showBackground').checked&&hdriTexture?hdriTexture:new THREE.Color(0x242a2e);
 }
-['envIntensity','envRotation','bgStrength','bgBlur','showBackground'].forEach(id=>$(id).addEventListener('change',refreshEnv));
+['envIntensity','envRotation','bgStrength','bgBlur','showBackground'].forEach(id=>$(id).addEventListener('change',refreshEnvironment));
 $('hdriFile').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  toast('Loading environment…');
-  const url=URL.createObjectURL(file);
-  const loader=file.name.toLowerCase().endsWith('.exr')?new EXRLoader():new RGBELoader();
-  const tex=await loader.loadAsync(url);tex.mapping=THREE.EquirectangularReflectionMapping;
-  if(envRT)envRT.dispose();
-  envRT=pmrem.fromEquirectangular(tex);hdriTexture=tex;scene.environment=envRT.texture;
-  hdriFileName=file.name;$('hdriName').textContent=file.name;refreshEnv();URL.revokeObjectURL(url);toast('HDRI loaded');
- }catch(err){console.error(err);toast('Could not load HDRI. Check file format.');}
+ const file=e.target.files[0];if(!file)return;toast('Loading HDRI…');
+ try{const url=URL.createObjectURL(file);const loader=file.name.toLowerCase().endsWith('.exr')?new EXRLoader():new RGBELoader();const tex=await loader.loadAsync(url);
+ tex.mapping=THREE.EquirectangularReflectionMapping;if(envRT)envRT.dispose();if(hdriTexture)hdriTexture.dispose();
+ envRT=pmrem.fromEquirectangular(tex);hdriTexture=tex;scene.environment=envRT.texture;hdriFileName=file.name;$('hdriName').textContent=file.name;refreshEnvironment();URL.revokeObjectURL(url);toast('HDRI loaded successfully');
+ }catch(err){console.error(err);toast('HDRI load failed. Check file format.');}
 };
-$('clearHdri').onclick=()=>{
- if(envRT)envRT.dispose();if(hdriTexture)hdriTexture.dispose();
- envRT=null;hdriTexture=null;scene.environment=null;hdriFileName=null;
- $('hdriName').textContent='No environment loaded';refreshEnv();toast('Environment cleared');
-};
-$('toneMapping').onchange=()=>{
- renderer.toneMapping={aces:THREE.ACESFilmicToneMapping,neutral:THREE.NeutralToneMapping,none:THREE.NoToneMapping,reinhard:THREE.ReinhardToneMapping}[$('toneMapping').value];
-};
+$('clearHdri').onclick=()=>{if(envRT)envRT.dispose();if(hdriTexture)hdriTexture.dispose();envRT=null;hdriTexture=null;scene.environment=null;hdriFileName=null;$('hdriName').textContent='No environment loaded';refreshEnvironment();toast('HDRI cleared');};
+
+$('toneMapping').onchange=()=>{renderer.toneMapping={aces:THREE.ACESFilmicToneMapping,neutral:THREE.NeutralToneMapping,none:THREE.NoToneMapping,reinhard:THREE.ReinhardToneMapping}[$('toneMapping').value];};
 $('exposure').onchange=()=>renderer.toneMappingExposure=Number($('exposure').value)||1;
-$('pixelRatio').onchange=()=>{renderer.setPixelRatio(Number($('pixelRatio').value));resize()};
+$('pixelRatio').onchange=()=>{renderer.setPixelRatio(Number($('pixelRatio').value));resize();};
 $('shadows').onchange=()=>renderer.shadowMap.enabled=$('shadows').checked;
-$('shadowQuality').onchange=()=>lights.forEach(l=>{if(l.shadow){const n=Number($('shadowQuality').value);l.shadow.mapSize.set(n,n);l.shadow.needsUpdate=true}});
-$('cameraFov').onchange=()=>{camera.fov=Number($('cameraFov').value);camera.updateProjectionMatrix()};
-$('cameraNear').onchange=()=>{camera.near=Number($('cameraNear').value);camera.updateProjectionMatrix()};
-$('cameraFar').onchange=()=>{camera.far=Number($('cameraFar').value);camera.updateProjectionMatrix()};
-$('cameraFocus').onchange=()=>controls.target.set(0,0,0);
-$('cameraReset').onclick=()=>{camera.position.set(5,3.2,7);controls.target.set(0,1,0);controls.update()};
+$('outlines').onchange=()=>outlinePass.enabled=$('outlines').checked;
+$('shadowQuality').onchange=()=>lights.forEach(l=>{if(l.shadow){const n=Number($('shadowQuality').value);l.shadow.mapSize.set(n,n);l.shadow.needsUpdate=true;}});
+$('cameraFov').onchange=()=>{camera.fov=Number($('cameraFov').value);camera.updateProjectionMatrix();};
+$('cameraNear').onchange=()=>{camera.near=Number($('cameraNear').value);camera.updateProjectionMatrix();};
+$('cameraFar').onchange=()=>{camera.far=Number($('cameraFar').value);camera.updateProjectionMatrix();};
+$('cameraTargetY').onchange=()=>controls.target.y=Number($('cameraTargetY').value);
+$('cameraReset').onclick=()=>{camera.position.set(5,3.2,7);controls.target.set(0,1,0);controls.update();};
+
 $('modelFile').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- const url=URL.createObjectURL(file);
- try{
-  const gltf=await new GLTFLoader().loadAsync(url);const model=gltf.scene;model.name=file.name.replace(/\.(glb|gltf)$/i,'');
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  scene.add(model);objects.push(model);selectEntity(model);refreshLists();toast('3D model loaded');
- }catch(err){console.error(err);toast('Model loading failed');}
- URL.revokeObjectURL(url);
+ const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file);
+ try{pushUndo('Load model');const gltf=await new GLTFLoader().loadAsync(url);const model=gltf.scene;model.name=file.name.replace(/\.(glb|gltf)$/i,'');model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(model);objects.push(model);selectEntity(model);refreshLists();toast('3D model loaded');}
+ catch(err){console.error(err);toast('Model loading failed');}finally{URL.revokeObjectURL(url);e.target.value='';}
 };
 
-function serializeMaterial(mat){
- if(!mat)return null;
- return {type:mat.type,color:mat.color?.getHexString(),metalness:mat.metalness,roughness:mat.roughness,opacity:mat.opacity,transparent:mat.transparent,side:mat.side};
+function serializeMaterial(m){if(!m)return null;return {type:m.type,color:m.color?.getHexString(),metalness:m.metalness,roughness:m.roughness,opacity:m.opacity,transparent:m.transparent,side:m.side};}
+function serializeObject(o){
+ return {name:o.name,kind:o.userData.phatarianType||'external',objectType:o.type,geometry:o.geometry?.type||null,
+ position:o.position.toArray(),rotation:[o.rotation.x,o.rotation.y,o.rotation.z],scale:o.scale.toArray(),visible:o.visible,
+ castShadow:o.castShadow,receiveShadow:o.receiveShadow,material:Array.isArray(o.material)?o.material.map(serializeMaterial):serializeMaterial(o.material),
+ userData:o.userData};
+}
+function serializeLight(l){
+ return {name:l.name,type:l.isDirectionalLight?'DirectionalLight':l.isSpotLight?'SpotLight':l.isRectAreaLight?'RectAreaLight':'PointLight',
+ color:'#'+l.color.getHexString(),intensity:l.intensity,position:l.position.toArray(),rotation:[l.rotation.x,l.rotation.y,l.rotation.z],
+ target:l.target?.position.toArray()??null,distance:l.distance??null,decay:l.decay??null,angle:l.angle??null,penumbra:l.penumbra??null,
+ width:l.width??null,height:l.height??null,castShadow:l.castShadow,
+ shadow:l.shadow?{mapSize:[l.shadow.mapSize.width,l.shadow.mapSize.height],bias:l.shadow.bias,normalBias:l.shadow.normalBias,radius:l.shadow.radius}:null};
 }
 function buildSceneJSON(){
- const lightData=lights.map(l=>({
-  name:l.name,type:l.isDirectionalLight?'DirectionalLight':l.isSpotLight?'SpotLight':'PointLight',
-  color:'#'+l.color.getHexString(),intensity:l.intensity,position:l.position.toArray(),
-  target:l.target?.position.toArray()??null,distance:l.distance??null,decay:l.decay??null,
-  angle:l.angle??null,penumbra:l.penumbra??null,castShadow:l.castShadow,
-  shadow:{mapSize:[l.shadow.mapSize.width,l.shadow.mapSize.height],bias:l.shadow.bias,normalBias:l.shadow.normalBias,radius:l.shadow.radius}
- }));
- const objectData=objects.map(o=>({
-  name:o.name,type:o.type,geometry:o.geometry?.type??null,
-  position:o.position.toArray(),rotation:[o.rotation.x,o.rotation.y,o.rotation.z],
-  scale:o.scale.toArray(),visible:o.visible,castShadow:o.castShadow,receiveShadow:o.receiveShadow,
-  material:Array.isArray(o.material)?o.material.map(serializeMaterial):serializeMaterial(o.material),
-  userData:o.userData
- }));
- return {
-  schema:'phatarian-web-lighting-scene',version:'1.0.0',createdAt:new Date().toISOString(),
-  environment:{hdriFile:hdriFileName,loaded:!!hdriTexture,intensity:Number($('envIntensity').value),rotationDegrees:Number($('envRotation').value),
-   backgroundStrength:Number($('bgStrength').value),backgroundBlur:Number($('bgBlur').value),showBackground:$('showBackground').checked,
-   note:'HDRI pixel data is not embedded. Keep the source HDR/EXR file separately.'},
-  renderer:{engine:'Three.js WebGLRenderer',toneMapping:$('toneMapping').value,exposure:renderer.toneMappingExposure,
-   outputColorSpace:'SRGBColorSpace',pixelRatio:Number($('pixelRatio').value),shadows:renderer.shadowMap.enabled,shadowMapSize:Number($('shadowQuality').value)},
-  camera:{type:'PerspectiveCamera',fov:camera.fov,near:camera.near,far:camera.far,position:camera.position.toArray(),
-   rotation:[camera.rotation.x,camera.rotation.y,camera.rotation.z],target:controls.target.toArray()},
-  lights:lightData,objects:objectData,
-  threeScene:scene.toJSON()
- };
+ return {schema:'phatarian-web-lighting-scene',schemaVersion:'2.0.0',application:{name:'Phatarian Web Lighting Studio',engine:'Three.js',engineVersion:'0.170.0',renderer:'WebGLRenderer'},
+ exportedAt:new Date().toISOString(),
+ environment:{hdriFile:hdriFileName,loaded:!!hdriTexture,intensity:Number($('envIntensity').value),rotationDegrees:Number($('envRotation').value),
+ backgroundStrength:Number($('bgStrength').value),backgroundBlur:Number($('bgBlur').value),showBackground:$('showBackground').checked,
+ note:'HDRI pixel data is not embedded. Keep the source HDR/EXR file alongside this JSON.'},
+ renderer:{toneMapping:$('toneMapping').value,exposure:renderer.toneMappingExposure,outputColorSpace:'SRGBColorSpace',
+ pixelRatio:Number($('pixelRatio').value),shadows:renderer.shadowMap.enabled,shadowMapSize:Number($('shadowQuality').value),outlineEnabled:outlinePass.enabled},
+ camera:{type:'PerspectiveCamera',fov:camera.fov,near:camera.near,far:camera.far,position:camera.position.toArray(),
+ rotation:[camera.rotation.x,camera.rotation.y,camera.rotation.z],target:controls.target.toArray()},
+ lights:lights.map(serializeLight),objects:objects.map(serializeObject),
+ threeScene:scene.toJSON()};
+}
+function downloadBlob(blob,filename){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 $('exportBtn').onclick=()=>{
- const data=JSON.stringify(buildSceneJSON(),null,2);
- const blob=new Blob([data],{type:'application/json'});downloadBlob(blob,'phatarian_scene.json');toast('Scene JSON exported');
-};
-$('importBtn').onclick=()=>$('jsonFile').click();
-$('jsonFile').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
  try{
-  const data=JSON.parse(await file.text());
-  if(data.schema!=='phatarian-web-lighting-scene')throw new Error('Unsupported scene JSON');
-  // Restore editable lights and preview objects from the explicit scene manifest.
-  [...lights].forEach(l=>removeEntity(l));[...objects].forEach(o=>removeEntity(o));
-  for(const d of data.lights||[]){
-   const type=d.type==='DirectionalLight'?'directional':d.type==='SpotLight'?'spot':'point';
-   const l=addLight(type);l.name=d.name;l.color.set(d.color);l.intensity=d.intensity;l.position.fromArray(d.position);
-   if(d.target&&l.target)l.target.position.fromArray(d.target);
-   if(d.distance!==null&&l.distance!==undefined)l.distance=d.distance;
-   if(d.decay!==null&&l.decay!==undefined)l.decay=d.decay;
-   if(d.angle!==null&&l.angle!==undefined)l.angle=d.angle;
-   if(d.penumbra!==null&&l.penumbra!==undefined)l.penumbra=d.penumbra;
-   l.castShadow=d.castShadow;if(d.shadow?.mapSize)l.shadow.mapSize.set(...d.shadow.mapSize);
-  }
-  for(const d of data.objects||[]){
-   let o;
-   if(d.geometry==='SphereGeometry')o=addObject('sphere',d.name);
-   else if(d.geometry==='BoxGeometry')o=addObject('cube',d.name);
-   else if(d.geometry==='TorusKnotGeometry')o=addObject('torus',d.name);
-   else if(d.geometry==='PlaneGeometry')o=addObject('plane',d.name);
-   else continue;
-   o.position.fromArray(d.position);o.rotation.set(...d.rotation);o.scale.fromArray(d.scale);
-   const m=Array.isArray(d.material)?d.material[0]:d.material;
-   if(m?.color)o.material.color.set('#'+m.color);
-   if(m?.metalness!==undefined)o.material.metalness=m.metalness;
-   if(m?.roughness!==undefined)o.material.roughness=m.roughness;
-  }
-  const env=data.environment||{};
-  $('envIntensity').value=env.intensity??1;$('envRotation').value=env.rotationDegrees??0;
-  $('bgStrength').value=env.backgroundStrength??1;$('bgBlur').value=env.backgroundBlur??0;
-  $('showBackground').checked=env.showBackground??true;refreshEnv();
-  const r=data.renderer||{};$('toneMapping').value=r.toneMapping??'aces';$('toneMapping').dispatchEvent(new Event('change'));
-  $('exposure').value=r.exposure??1;$('exposure').dispatchEvent(new Event('change'));
-  $('shadows').checked=r.shadows??true;$('shadows').dispatchEvent(new Event('change'));
-  if(data.camera){camera.fov=data.camera.fov;camera.near=data.camera.near;camera.far=data.camera.far;camera.position.fromArray(data.camera.position);camera.updateProjectionMatrix();controls.target.fromArray(data.camera.target||[0,0,0]);}
-  refreshLists();selectEntity(null);toast('Scene settings imported. Reload the HDRI source file separately.');
- }catch(err){console.error(err);toast('Import failed: '+err.message);}
- e.target.value='';
+  const data=buildSceneJSON(),json=JSON.stringify(data,null,2);
+  if(!json||json.length<10)throw new Error('Scene data is empty');
+  downloadBlob(new Blob([json],{type:'application/json;charset=utf-8'}),'phatarian_scene.json');
+  toast(`JSON exported · ${json.length.toLocaleString()} characters`);
+ }catch(err){console.error(err);toast('JSON export error: '+err.message);}
 };
-function downloadBlob(blob,name){
- const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
-}
 $('pngBtn').onclick=()=>{
- renderer.render(scene,camera);
- renderer.domElement.toBlob(blob=>{if(blob){downloadBlob(blob,'phatarian_render.png');toast('PNG rendered');}},'image/png');
-};
-$('resetBtn').onclick=()=>{
- [...lights].forEach(l=>removeEntity(l));[...objects].forEach(o=>removeEntity(o));
- addObject('sphere','Preview_Sphere');addObject('plane','Ground_Plane');
- $('cameraReset').click();toast('Preview scene reset');
+ try{composer.render();renderer.domElement.toBlob(blob=>{if(!blob){toast('PNG render failed');return;}downloadBlob(blob,'phatarian_render.png');toast('PNG exported');},'image/png');}
+ catch(err){console.error(err);toast('Render error: '+err.message);}
 };
 
-function animate(){
- requestAnimationFrame(animate);controls.update();
- for(const [light,helper] of lightHelpers){helper.update?.();}
- renderer.render(scene,camera);
+function disposeSceneEntity(o){scene.remove(o);if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}}
+function clearEditableScene(){
+ transform.detach();for(const l of [...lights]){const h=helpers.get(l);if(h){scene.remove(h);h.dispose?.();}if(l.target)scene.remove(l.target);scene.remove(l);}
+ for(const o of [...objects])scene.remove(o);lights.length=0;objects.length=0;helpers.clear();selectEntity(null);
 }
+function restoreFromData(data){
+ restoring=true;clearEditableScene();
+ for(const d of data.lights||[]){
+  const type=d.type==='DirectionalLight'?'directional':d.type==='SpotLight'?'spot':d.type==='RectAreaLight'?'area':'point';
+  const l=addLight(type,false);l.name=d.name;l.color.set(d.color);l.intensity=d.intensity;l.position.fromArray(d.position);
+  if(d.rotation)l.rotation.set(...d.rotation);if(d.target&&l.target)l.target.position.fromArray(d.target);
+  if(d.distance!==null&&l.distance!==undefined)l.distance=d.distance;if(d.decay!==null&&l.decay!==undefined)l.decay=d.decay;
+  if(d.angle!==null&&l.angle!==undefined)l.angle=d.angle;if(d.penumbra!==null&&l.penumbra!==undefined)l.penumbra=d.penumbra;
+  if(d.width!==null&&l.width!==undefined)l.width=d.width;if(d.height!==null&&l.height!==undefined)l.height=d.height;
+  l.castShadow=!!d.castShadow;if(d.shadow?.mapSize&&l.shadow)l.shadow.mapSize.set(...d.shadow.mapSize);
+ }
+ for(const d of data.objects||[]){
+  let o=null;const kind=d.kind;
+  if(kind==='sphere'||d.geometry==='SphereGeometry')o=addObject('sphere',d.name,false);
+  else if(kind==='cube'||d.geometry==='BoxGeometry')o=addObject('cube',d.name,false);
+  else if(kind==='torus'||d.geometry==='TorusKnotGeometry')o=addObject('torus',d.name,false);
+  else if(kind==='plane'||d.geometry==='PlaneGeometry')o=addObject('plane',d.name,false);
+  else continue;
+  o.position.fromArray(d.position);o.rotation.set(...d.rotation);o.scale.fromArray(d.scale);o.visible=d.visible!==false;o.castShadow=!!d.castShadow;o.receiveShadow=!!d.receiveShadow;
+  const md=Array.isArray(d.material)?d.material[0]:d.material;if(md?.color)o.material.color.set('#'+md.color);
+  if(md?.metalness!==undefined)o.material.metalness=md.metalness;if(md?.roughness!==undefined)o.material.roughness=md.roughness;
+ }
+ const env=data.environment||{};$('envIntensity').value=env.intensity??1;$('envRotation').value=env.rotationDegrees??0;
+ $('bgStrength').value=env.backgroundStrength??1;$('bgBlur').value=env.backgroundBlur??0;$('showBackground').checked=env.showBackground??true;refreshEnvironment();
+ const r=data.renderer||{};$('toneMapping').value=r.toneMapping??'aces';$('toneMapping').dispatchEvent(new Event('change'));
+ $('exposure').value=r.exposure??1;$('exposure').dispatchEvent(new Event('change'));
+ $('pixelRatio').value=String(r.pixelRatio??1.5);$('pixelRatio').dispatchEvent(new Event('change'));
+ $('shadows').checked=r.shadows??true;$('shadows').dispatchEvent(new Event('change'));
+ $('outlines').checked=r.outlineEnabled??true;$('outlines').dispatchEvent(new Event('change'));
+ $('shadowQuality').value=String(r.shadowMapSize??2048);
+ if(data.camera){camera.fov=data.camera.fov??40;camera.near=data.camera.near??.1;camera.far=data.camera.far??1000;
+ camera.position.fromArray(data.camera.position||[5,3,7]);camera.updateProjectionMatrix();controls.target.fromArray(data.camera.target||[0,1,0]);}
+ hdriFileName=env.hdriFile||null;$('hdriName').textContent=hdriFileName?`Reload required: ${hdriFileName}`:'No environment loaded';
+ refreshLists();selectEntity(null);restoring=false;
+}
+$('importBtn').onclick=()=>$('jsonFile').click();
+$('jsonFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());
+ if(data.schema!=='phatarian-web-lighting-scene')throw new Error('This is not a Phatarian scene JSON');
+ pushUndo('Import scene');restoreFromData(data);toast('Scene imported. Reload external HDRI / model assets if required.');
+ }catch(err){console.error(err);toast('Import failed: '+err.message);}finally{e.target.value='';}};
+
+function snapshot(){return buildSceneJSON();}
+function pushUndo(label='Change'){
+ if(restoring)return;try{undoStack.push({label,data:snapshot()});if(undoStack.length>MAX_HISTORY)undoStack.shift();redoStack.length=0;updateUndoUI();}catch(e){console.warn('Undo snapshot failed',e);}
+}
+function updateUndoUI(){$('undoBtn').disabled=undoStack.length===0;$('undoBtn').textContent=`↶ Undo${undoStack.length?` (${undoStack.length})`:''}`;}
+function undo(){
+ if(!undoStack.length)return;const current=snapshot(),entry=undoStack.pop();redoStack.push(current);restoreFromData(entry.data);updateUndoUI();toast(`Undo: ${entry.label}`);
+}
+$('undoBtn').onclick=undo;
+window.addEventListener('keydown',e=>{
+ const target=e.target;if(target&&(target.tagName==='INPUT'||target.tagName==='TEXTAREA'||target.tagName==='SELECT'||target.isContentEditable))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return;}
+ if(e.key==='Delete'||e.key==='Backspace'){if(selected){e.preventDefault();removeEntity(selected);}return;}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key.toLowerCase();if(k==='q')setTool('select');if(k==='w')setTool('translate');if(k==='e')setTool('rotate');if(k==='r')setTool('scale');
+});
+$('resetBtn').onclick=()=>{pushUndo('Reset scene');clearEditableScene();addObject('sphere','Preview_Sphere',false);addObject('plane','Ground_Plane',false);camera.position.set(5,3.2,7);controls.target.set(0,1,0);controls.update();refreshLists();toast('Scene reset');};
+
+function animate(){requestAnimationFrame(animate);controls.update();updateHelpers();composer.render();}
 animate();
 </script>
 </body>
