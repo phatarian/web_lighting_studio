@@ -28,6 +28,16 @@ h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#c5cdd1;ma
 .list{display:flex;flex-direction:column;gap:5px}.list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);padding:8px;border:1px solid transparent;border-radius:6px;cursor:pointer}
 .list-item.active{border-color:var(--accent);background:#21302f}.list-item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill{font-size:10px;color:var(--muted);border:1px solid var(--line);padding:2px 5px;border-radius:4px}
 .two-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px}hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.outliner{display:flex;flex-direction:column;gap:3px;max-height:290px;overflow:auto;padding-right:2px}
+.outliner-group{border:1px solid #2a3237;border-radius:6px;background:#14181b;overflow:hidden}
+.outliner-group summary{list-style:none;cursor:pointer;padding:7px 8px;color:#cbd4d7;font-size:11px;font-weight:700;letter-spacing:.06em;display:flex;align-items:center;gap:7px;user-select:none}
+.outliner-group summary::-webkit-details-marker{display:none}.outliner-group summary::before{content:'▾';color:var(--muted);font-size:10px}.outliner-group:not([open]) summary::before{content:'▸'}
+.outliner-group summary .group-count{margin-left:auto;color:var(--muted);font-weight:400}
+.outliner-item{display:flex;align-items:center;gap:5px;min-height:29px;padding:3px 5px 3px 17px;border-top:1px solid #252c30;color:#c5cdd1;cursor:pointer}
+.outliner-item:hover{background:#20282c}.outliner-item.selected{background:#24413e;box-shadow:inset 2px 0 var(--accent);color:#fff}
+.outliner-icon{width:17px;text-align:center;color:#91a5a9;font-size:11px;flex:0 0 17px}.outliner-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.outliner-type{font-size:9px;color:#849096;white-space:nowrap}.outliner-action{border:0;background:transparent;padding:2px 4px;color:#89969b;min-width:20px;font-size:12px;line-height:1}.outliner-action:hover{background:#344147;color:#fff;border:0}.outliner-action.off{opacity:.35}.outliner-empty{padding:10px;color:#748087;font-size:11px;text-align:center}
+.outliner-tools{display:flex;gap:5px}.outliner-tools button{padding:4px 7px;font-size:10px}
 #status{position:fixed;bottom:12px;right:316px;background:#151b;color:#dbe6e5;border:1px solid #ffffff25;border-radius:6px;padding:8px 11px;font-size:11px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:10}#status.show{opacity:1}
 kbd{font:10px ui-monospace,monospace;border:1px solid #465158;border-radius:3px;padding:1px 4px;color:#dbe3e5}
 @media(max-width:950px){body{overflow:auto}.layout{height:auto;min-height:calc(100vh - 56px);grid-template-columns:1fr}.viewport-wrap{height:58vh;min-height:360px;grid-row:1}.sidebar,.sidebar.right{border:0;border-bottom:1px solid var(--line)}#status{right:12px}.toolset{margin-left:0}}
@@ -54,6 +64,11 @@ kbd{font:10px ui-monospace,monospace;border:1px solid #465158;border-radius:3px;
 <main class="layout">
 <aside class="sidebar">
   <section class="section">
+    <div class="section-head"><h3>Scene Outliner</h3><div class="outliner-tools"><button id="outlinerExpand" title="Expand all">＋</button><button id="outlinerCollapse" title="Collapse all">－</button></div></div>
+    <div id="sceneOutliner" class="outliner"></div>
+    <div class="small" style="margin-top:7px">Click to select · Double-click name to rename · Eye to toggle visibility · Lock to protect selection</div>
+  </section>
+  <section class="section">
     <div class="section-head"><h3>Environment / HDRI</h3></div>
     <label class="filebox">Load HDR / EXR<input id="hdriFile" type="file" accept=".hdr,.exr"></label>
     <div id="hdriName" class="small" style="margin-top:7px">No environment loaded</div>
@@ -74,14 +89,12 @@ kbd{font:10px ui-monospace,monospace;border:1px solid #465158;border-radius:3px;
       <button data-add="directional">+ Dir</button><button data-add="point">+ Point</button><button data-add="spot">+ Spot</button>
     </div>
     <button data-add="area" class="full">+ Area Light</button>
-    <div id="lightList" class="list" style="margin-top:9px"></div>
   </section>
   <section class="section">
     <div class="section-head"><h3>Preview Objects</h3></div>
     <div class="row"><button data-object="sphere">+ Sphere</button><button data-object="cube">+ Cube</button></div>
     <div class="row"><button data-object="torus">+ Torus Knot</button><button data-object="plane">+ Ground</button></div>
     <label class="filebox" style="margin-top:8px">Load 3D model (.glb / .gltf)<input id="modelFile" type="file" accept=".glb,.gltf"></label>
-    <div id="objectList" class="list" style="margin-top:9px"></div>
   </section>
   <section class="section">
     <div class="section-head"><h3>Renderer</h3></div>
@@ -208,19 +221,39 @@ function removeEntity(obj,recordUndo=true){
  else{const i=objects.indexOf(obj);if(i>=0)objects.splice(i,1);}
  scene.remove(obj);transform.detach();selectEntity(null);refreshLists();
 }
-function selectEntity(obj){selected=obj;transform.detach();if(obj&&obj!==scene)transform.attach(obj);outlinePass.selectedObjects=obj&&obj.isObject3D&&obj.isMesh?[obj]:obj?.isGroup?obj.children.filter(c=>c.isMesh):[];renderInspector();refreshLists();}
+function selectEntity(obj){
+ if(obj?.userData?.phatarianLocked){toast('This item is locked in the Outliner');return;}
+ selected=obj;transform.detach();if(obj&&obj!==scene)transform.attach(obj);
+ outlinePass.selectedObjects=obj&&obj.isObject3D&&obj.isMesh?[obj]:obj?.isGroup?obj.children.filter(c=>c.isMesh):[];
+ renderInspector();refreshLists();
+}
+function createOutlinerGroup(title,items,icon){
+ const details=document.createElement('details');details.className='outliner-group';details.open=true;
+ const summary=document.createElement('summary');summary.textContent=title;
+ const count=document.createElement('span');count.className='group-count';count.textContent=items.length;summary.append(count);details.append(summary);
+ if(!items.length){const empty=document.createElement('div');empty.className='outliner-empty';empty.textContent='Empty';details.append(empty);}
+ items.forEach(obj=>{
+  const item=document.createElement('div');item.className='outliner-item'+(selected===obj?' selected':'');item.title=obj.name;
+  const ico=document.createElement('span');ico.className='outliner-icon';ico.textContent=icon;item.append(ico);
+  const name=document.createElement('span');name.className='outliner-name';name.textContent=obj.name;name.ondblclick=e=>{e.stopPropagation();const next=window.prompt('Rename item',obj.name);if(next&&next.trim()){pushUndo('Rename');obj.name=next.trim();refreshLists();if(selected===obj)renderInspector();}};item.append(name);
+  const type=document.createElement('span');type.className='outliner-type';type.textContent=obj.isDirectionalLight?'DIR':obj.isPointLight?'POINT':obj.isSpotLight?'SPOT':obj.isRectAreaLight?'AREA':obj.isGroup?'MODEL':(obj.userData.phatarianType||'MESH').toUpperCase();item.append(type);
+  const eye=document.createElement('button');eye.className='outliner-action'+(obj.visible?'':' off');eye.title=obj.visible?'Hide item':'Show item';eye.textContent=obj.visible?'◉':'○';eye.onclick=e=>{e.stopPropagation();pushUndo('Toggle visibility');obj.visible=!obj.visible;const helper=helpers.get(obj);if(helper)helper.visible=obj.visible;refreshLists();};item.append(eye);
+  const lock=document.createElement('button');lock.className='outliner-action'+(obj.userData.phatarianLocked?'':' off');lock.title=obj.userData.phatarianLocked?'Unlock selection':'Lock selection';lock.textContent=obj.userData.phatarianLocked?'🔒':'🔓';lock.onclick=e=>{e.stopPropagation();pushUndo('Toggle lock');obj.userData.phatarianLocked=!obj.userData.phatarianLocked;if(selected===obj&&obj.userData.phatarianLocked){selected=null;transform.detach();outlinePass.selectedObjects=[];renderInspector();}refreshLists();};item.append(lock);
+  const del=document.createElement('button');del.className='outliner-action';del.title='Delete item';del.textContent='×';del.onclick=e=>{e.stopPropagation();removeEntity(obj);};item.append(del);
+  item.onclick=()=>selectEntity(obj);details.append(item);
+ });
+ return details;
+}
 function refreshLists(){
- $('lightList').replaceChildren();$('objectList').replaceChildren();
- lights.forEach(l=>listItem($('lightList'),l,'LIGHT'));objects.forEach(o=>listItem($('objectList'),o,'OBJECT'));
+ const root=$('sceneOutliner');if(root){root.replaceChildren();root.append(createOutlinerGroup('LIGHTS',lights,'☼'),createOutlinerGroup('OBJECTS',objects,'▧'));}
  $('lightCount').textContent=`${lights.length} lights`;$('sceneStats').textContent=`${objects.length} objects · ${lights.length} lights`;
 }
-function listItem(parent,obj,tag){const el=document.createElement('div');el.className='list-item'+(selected===obj?' active':'');const n=document.createElement('span');n.className='name';n.textContent=obj.name;const p=document.createElement('span');p.className='pill';p.textContent=tag;el.append(n,p);el.onclick=()=>selectEntity(obj);parent.append(el);}
 function updateHelpers(){for(const [l,h] of helpers){h.update?.();if(l.isRectAreaLight)h.update?.();}}
 function addField(label,value,onChange,type='number',step){
  const w=document.createElement('div');w.className='field';const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type=type;
  if(type==='color')input.value='#'+new THREE.Color(value).getHexString();else if(type==='checkbox')input.checked=!!value;else input.value=value;
  if(step!==undefined)input.step=step;
- input.onchange=()=>{pushUndo(`Edit ${label}`);onChange(type==='color'?input.value:type==='checkbox'?input.checked:Number(input.value));};w.append(l,input);return w;
+ input.onchange=()=>{pushUndo(`Edit ${label}`);onChange(type==='color'||type==='text'?input.value:type==='checkbox'?input.checked:Number(input.value));};w.append(l,input);return w;
 }
 function row(...items){const r=document.createElement('div');r.className='row';items.forEach(x=>r.append(x));return r;}
 function vectorEditor(title,vec,apply,step=.1){
@@ -229,7 +262,7 @@ function vectorEditor(title,vec,apply,step=.1){
 }
 function renderInspector(){
  const root=$('inspector');root.replaceChildren();
- if(!selected){$('inspectorTitle').textContent='Inspector';root.innerHTML='<div class="small">Select an object or light to edit its properties.</div>';return;}
+ if(!selected){$('inspectorTitle').textContent='Inspector';root.innerHTML='<div class="small">Select an object or light to inspect its properties.</div>';return;}
  const isLight=lights.includes(selected);$('inspectorTitle').textContent=isLight?'Light properties':'Object properties';
  root.append(addField('Name',selected.name,v=>{selected.name=v;refreshLists()},'text'));
  root.append(vectorEditor('Position',selected.position,(i,v)=>selected.position.setComponent(i,v)));
@@ -270,8 +303,8 @@ renderer.domElement.addEventListener('pointerdown',e=>{
  if(e.button!==0||transform.dragging)return;
  const rect=renderer.domElement.getBoundingClientRect();pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
  raycaster.setFromCamera(pointer,camera);
- const hits=raycaster.intersectObjects([...objects,...lights],true);
- if(hits.length){let o=hits[0].object;while(o.parent&&o.parent!==scene)o=o.parent;if(objects.includes(o)||lights.includes(o))selectEntity(o);}
+ const pickables=[...objects,...lights].filter(o=>o.visible&&!o.userData?.phatarianLocked);const hits=raycaster.intersectObjects(pickables,true);
+ if(hits.length){let o=hits[0].object;while(o.parent&&o.parent!==scene)o=o.parent;if((objects.includes(o)||lights.includes(o))&&!o.userData?.phatarianLocked)selectEntity(o);}
  else if(activeTool==='select')selectEntity(null);
 });
 
@@ -320,7 +353,7 @@ function serializeLight(l){
  return {name:l.name,type:l.isDirectionalLight?'DirectionalLight':l.isSpotLight?'SpotLight':l.isRectAreaLight?'RectAreaLight':'PointLight',
  color:'#'+l.color.getHexString(),intensity:l.intensity,position:l.position.toArray(),rotation:[l.rotation.x,l.rotation.y,l.rotation.z],
  target:l.target?.position.toArray()??null,distance:l.distance??null,decay:l.decay??null,angle:l.angle??null,penumbra:l.penumbra??null,
- width:l.width??null,height:l.height??null,castShadow:l.castShadow,
+ width:l.width??null,height:l.height??null,visible:l.visible,userData:l.userData,castShadow:l.castShadow,
  shadow:l.shadow?{mapSize:[l.shadow.mapSize.width,l.shadow.mapSize.height],bias:l.shadow.bias,normalBias:l.shadow.normalBias,radius:l.shadow.radius}:null};
 }
 function buildSceneJSON(){
@@ -367,7 +400,7 @@ function restoreFromData(data){
   if(d.distance!==null&&l.distance!==undefined)l.distance=d.distance;if(d.decay!==null&&l.decay!==undefined)l.decay=d.decay;
   if(d.angle!==null&&l.angle!==undefined)l.angle=d.angle;if(d.penumbra!==null&&l.penumbra!==undefined)l.penumbra=d.penumbra;
   if(d.width!==null&&l.width!==undefined)l.width=d.width;if(d.height!==null&&l.height!==undefined)l.height=d.height;
-  l.castShadow=!!d.castShadow;if(d.shadow?.mapSize&&l.shadow)l.shadow.mapSize.set(...d.shadow.mapSize);
+  l.castShadow=!!d.castShadow;l.visible=d.visible!==false;l.userData={...(d.userData||{}),phatarianLocked:!!d.userData?.phatarianLocked};if(d.shadow?.mapSize&&l.shadow)l.shadow.mapSize.set(...d.shadow.mapSize);
  }
  for(const d of data.objects||[]){
   let o=null;const kind=d.kind;
@@ -376,7 +409,7 @@ function restoreFromData(data){
   else if(kind==='torus'||d.geometry==='TorusKnotGeometry')o=addObject('torus',d.name,false);
   else if(kind==='plane'||d.geometry==='PlaneGeometry')o=addObject('plane',d.name,false);
   else continue;
-  o.position.fromArray(d.position);o.rotation.set(...d.rotation);o.scale.fromArray(d.scale);o.visible=d.visible!==false;o.castShadow=!!d.castShadow;o.receiveShadow=!!d.receiveShadow;
+  o.position.fromArray(d.position);o.rotation.set(...d.rotation);o.scale.fromArray(d.scale);o.visible=d.visible!==false;o.userData={...(d.userData||{}),phatarianLocked:!!d.userData?.phatarianLocked};o.castShadow=!!d.castShadow;o.receiveShadow=!!d.receiveShadow;
   const md=Array.isArray(d.material)?d.material[0]:d.material;if(md?.color)o.material.color.set('#'+md.color);
   if(md?.metalness!==undefined)o.material.metalness=md.metalness;if(md?.roughness!==undefined)o.material.roughness=md.roughness;
  }
@@ -408,6 +441,8 @@ function undo(){
  if(!undoStack.length)return;const current=snapshot(),entry=undoStack.pop();redoStack.push(current);restoreFromData(entry.data);updateUndoUI();toast(`Undo: ${entry.label}`);
 }
 $('undoBtn').onclick=undo;
+$('outlinerExpand').onclick=()=>document.querySelectorAll('.outliner-group').forEach(g=>g.open=true);
+$('outlinerCollapse').onclick=()=>document.querySelectorAll('.outliner-group').forEach(g=>g.open=false);
 window.addEventListener('keydown',e=>{
  const target=e.target;if(target&&(target.tagName==='INPUT'||target.tagName==='TEXTAREA'||target.tagName==='SELECT'||target.isContentEditable))return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return;}
