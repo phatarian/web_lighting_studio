@@ -1,0 +1,13 @@
+/* Top bar, three-column layout, viewport overlays, toast, responsive rules (keep last) */
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);background:#131619;gap:12px}
+.brand{font-weight:750;letter-spacing:.09em;white-space:nowrap}.brand span{color:var(--accent)}
+.actions,.toolset{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.toolset{margin-right:auto;margin-left:18px}
+.tool-button{min-width:38px;font-weight:700}.topbar button{padding:7px 9px}
+.layout{height:calc(100vh - 56px);display:grid;grid-template-columns:270px minmax(280px,1fr) 300px}
+.sidebar{background:var(--panel);overflow:auto;padding:13px;border-right:1px solid var(--line)}.sidebar.right{border:0;border-left:1px solid var(--line)}
+.viewport-wrap{position:relative;min-width:0;min-height:0;background:#202529}#viewport{position:absolute;inset:0}#viewport canvas{display:block;width:100%;height:100%}
+.viewport-label{position:absolute;top:12px;left:14px;background:#111b;color:#dce4e6;padding:6px 9px;border:1px solid #ffffff1c;border-radius:5px;font-size:10px;letter-spacing:.08em;pointer-events:none}
+.viewport-help{position:absolute;bottom:12px;left:14px;background:#111b;color:#b6c0c4;padding:6px 9px;border-radius:5px;font-size:10px;pointer-events:none}
+#status{position:fixed;bottom:12px;right:316px;background:#151b;color:#dbe6e5;border:1px solid #ffffff25;border-radius:6px;padding:8px 11px;font-size:11px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:10}#status.show{opacity:1}
+@media(max-width:950px){body{overflow:auto}.layout{height:auto;min-height:calc(100vh - 56px);grid-template-columns:1fr}.viewport-wrap{height:58vh;min-height:360px;grid-row:1}.sidebar,.sidebar.right{border:0;border-bottom:1px solid var(--line)}#status{right:12px}.toolset{margin-left:0}}
+@media(max-width:650px){.topbar{height:auto;min-height:56px;flex-wrap:wrap;padding:9px}.layout{height:auto}.actions{width:100%}.actions button{flex:1}.toolset{order:3;width:100%}}
