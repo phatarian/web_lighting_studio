@@ -1,6 +1,6 @@
 export const SCENE_SCHEMA = 'phatarian-web-lighting-scene';
-export const SCHEMA_VERSION = '3.0.0';
-export const APP_VERSION = '1.0.0';
+export const SCHEMA_VERSION = '3.1.0';
+export const APP_VERSION = '1.1.0';
 
 const isPlain = v => v && typeof v === 'object' && (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
 const isNums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);

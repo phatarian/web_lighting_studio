@@ -8,7 +8,7 @@ export class MaterialRegistry {
     let e = this.#map.get(m);
     if (!e) {
       e = { base: { roughness: m.roughness, metalness: m.metalness, normalScale: m.normalScale ? m.normalScale.toArray() : [1, 1] },
-        multipliers: { roughness: 1, metallic: 1, normal: 1 }, unique: false, uniqueOf: null };
+        multipliers: { roughness: 1, metallic: 1, normal: 1 }, unique: false, uniqueOf: null, removed: new Set() };
       this.#map.set(m, e);
     }
     return e;

@@ -14,15 +14,12 @@ export class Outliner {
     Object.assign(this, { root, sceneMgr, selection, history, objects, bus });
     bus.on('scene:changed', () => this.render());
     bus.on('selection:changed', obj => { for (let n = obj?.parent; n && n !== sceneMgr.scene; n = n.parent) this.#expanded.set(n.uuid, true); this.render(); });
-    $('outlinerExpand').onclick = () => { this.#open.set('LIGHTS', true); this.#open.set('OBJECTS', true); sceneMgr.eachEntity(o => { if (o.children.length) this.#expanded.set(o.uuid, true); }); this.render(); };
-    $('outlinerCollapse').onclick = () => { this.#open.set('LIGHTS', false); this.#open.set('OBJECTS', false); sceneMgr.eachEntity(o => this.#expanded.set(o.uuid, false)); this.render(); };
     this.render();
   }
   render() {
     const sm = this.sceneMgr;
     this.root.replaceChildren(this.#group('LIGHTS', sm.lights, '☼'), this.#group('OBJECTS', sm.objects, '▧'));
     let n = 0; sm.eachEntity(() => n++);
-    $('lightCount').textContent = `${sm.lights.length} lights`;
     $('sceneStats').textContent = `${sm.objects.length} objects · ${sm.lights.length} lights`;
   }
   #group(title, items, icon) {
@@ -52,11 +49,6 @@ export class Outliner {
     exp.onclick = e => { e.stopPropagation(); this.#expanded.set(obj.uuid, !expanded); this.render(); };
     item.append(exp, el('span', 'outliner-icon', icon));
     const name = el('span', 'outliner-name', obj.name);
-    name.ondblclick = e => {
-      e.stopPropagation();
-      const next = window.prompt('Rename item', obj.name);
-      if (next && next.trim()) this.#edit('Rename', obj, () => { obj.name = next.trim(); });
-    };
     item.append(name, el('span', 'outliner-type', typeLabel(obj)));
     item.append(this.#action(obj.visible ? '◉' : '○', obj.visible ? 'Hide item' : 'Show item', !obj.visible, () => this.#edit('Toggle visibility', obj, () => { obj.visible = !obj.visible; })));
     const locked = !!obj.userData.phatarianLocked;

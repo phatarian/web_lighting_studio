@@ -62,7 +62,7 @@ export class MaterialManager {
     if (!old || this.usage(old) < 2) return null;
     const e = this.entry(old), clone = old.clone();
     clone.name = (old.name || old.type) + ' (Unique)';
-    this.registry.set(clone, { base: { ...e.base, normalScale: [...e.base.normalScale] }, multipliers: { ...e.multipliers }, unique: true, uniqueOf: old.uuid });
+    this.registry.set(clone, { base: { ...e.base, normalScale: [...e.base.normalScale] }, multipliers: { ...e.multipliers }, unique: true, uniqueOf: old.uuid, removed: new Set(e.removed) });
     const assign = m => { if (Array.isArray(mesh.material)) { const a = mesh.material.slice(); a[slot] = m; mesh.material = a; } else mesh.material = m; this.bus.emit('material:assigned', mesh); };
     this.history.execute(new Command('Make material unique', () => assign(clone), () => assign(old)));
     return clone;
@@ -74,7 +74,7 @@ export class MaterialManager {
     for (const slot of TEXTURE_SLOTS) {
       const t = m[slot]; if (!t) continue;
       tex.push({ slot, uuid: t.uuid, name: t.name || '', sourceUuid: t.source?.uuid ?? null, colorSpace: t.colorSpace, channel: t.channel, flipY: t.flipY,
-        repeat: t.repeat.toArray(), offset: t.offset.toArray(), rotation: t.rotation });
+        repeat: t.repeat.toArray(), offset: t.offset.toArray(), rotation: t.rotation, assetId: t.userData?.phatarianAssetId ?? null });
     }
     return { uuid: m.uuid, type: m.type, name: m.name,
       baseProperties: MaterialManager.supportsPBR(m) ? { roughness: e.base.roughness, metalness: e.base.metalness, normalScale: [...e.base.normalScale] } : null,
@@ -82,7 +82,8 @@ export class MaterialManager {
       effectiveProperties: eff,
       props: { color: m.color ? '#' + m.color.getHexString() : null, emissive: m.emissive ? '#' + m.emissive.getHexString() : null, emissiveIntensity: m.emissiveIntensity,
         opacity: m.opacity, transparent: m.transparent, alphaTest: m.alphaTest, side: m.side, clearcoat: m.clearcoat, clearcoatRoughness: m.clearcoatRoughness },
-      textures: tex, sharing: { mode: e.unique ? 'unique' : 'shared', uniqueOf: e.uniqueOf } };
+      textures: tex, removedSlots: [...e.removed], sharing: { mode: e.unique ? 'unique' : 'shared', uniqueOf: e.uniqueOf },
+      shader: m.userData?.phatarianShader ? { vertexAssetId: m.userData.phatarianShader.vertexId, fragmentAssetId: m.userData.phatarianShader.fragmentId, uniforms: this.shaderUniforms?.(m) ?? {} } : null };
   }
   /** Applies a described material (from JSON) onto a live material and rebuilds its registry entry. */
   restoreDescription(m, rec) {
@@ -93,6 +94,7 @@ export class MaterialManager {
     if (p.color && m.color) m.color.set(p.color);
     if (p.emissive && m.emissive) m.emissive.set(p.emissive);
     for (const k of ['emissiveIntensity', 'opacity', 'transparent', 'alphaTest', 'side', 'clearcoat', 'clearcoatRoughness']) if (p[k] !== undefined && p[k] !== null && k in m) m[k] = p[k];
+    for (const slot of rec.removedSlots || []) { m[slot] = null; e.removed.add(slot); }
     if (rec.name !== undefined) m.name = rec.name;
     this.reapply(m);
   }

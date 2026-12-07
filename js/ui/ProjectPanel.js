@@ -30,7 +30,7 @@ export class ProjectPanel {
       const row = el('div', 'report-item missing');
       row.append(el('div', 'small', `Missing ${m.kind}: ${m.fileName}${m.users.length ? ` (used by ${m.users.join(', ')})` : ''}`));
       const btn = el('button', 'full', `Relink ${m.fileName}…`), input = el('input'); input.type = 'file'; input.hidden = true;
-      input.accept = m.kind === 'hdri' ? '.hdr,.exr' : '.glb,.gltf';
+      input.accept = { hdri: '.hdr,.exr', texture: 'image/*', shader: '.glsl,.frag,.vert,.fs,.vs,.txt' }[m.kind] || '.glb,.gltf';
       btn.onclick = () => input.click();
       input.onchange = async () => {
         const f = input.files[0]; if (!f) return;

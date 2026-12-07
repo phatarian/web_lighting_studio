@@ -14,106 +14,106 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">PHATARIAN <span>/</span> LIGHTING STUDIO</div>
-  <div class="toolset" aria-label="Transform tools">
-    <button class="tool-button active" id="toolSelect" title="Select (Q)">Q</button>
-    <button class="tool-button" id="toolMove" title="Move (W)">W</button>
-    <button class="tool-button" id="toolRotate" title="Rotate (E)">E</button>
-    <button class="tool-button" id="toolScale" title="Scale (R)">R</button>
-    <button id="spaceBtn" title="Transform space: World / Local">World</button>
-    <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
-    <button id="redoBtn" title="Redo (Ctrl+Shift+Z / Ctrl+Y)" disabled>↷ Redo</button>
+  <div class="brand">PHATARIAN <span>/</span> LIGHTING</div>
+  <div class="menu" id="addMenu">
+    <button id="addBtn" class="primary">Add ▾</button>
+    <div class="popover cols" id="addPop">
+      <div class="grp"><h4>Lighting</h4>
+        <button data-add="directional">Directional</button><button data-add="point">Point</button><button data-add="spot">Spot</button><button data-add="area">Area</button></div>
+      <div class="grp"><h4>Object</h4>
+        <button data-object="sphere">Sphere</button><button data-object="cube">Cube</button><button data-object="torus">Torus Knot</button><button data-object="plane">Ground</button>
+        <button id="addModelBtn">Load GLB / GLTF…</button></div>
+      <div class="grp"><h4>Effect Particle</h4>
+        <button data-effect="fire">Fire</button><button data-effect="smoke">Smoke</button><button data-effect="magic">Magic</button><button data-effect="rain">Rain</button></div>
+      <div class="grp"><h4>Effect Physic</h4>
+        <button data-effect="explosion">Explosion</button><button data-effect="impact">Impact</button><button data-effect="debris">Falling debris</button></div>
+      <div class="grp"><h4>Shader</h4>
+        <button id="addGlslBtn">Load GLSL…</button>
+        <button id="addTslBtn" class="dis" data-tip="TSL (Three Shading Language) only runs on the WebGPU renderer. This app uses the WebGL renderer, so TSL is not available. Use GLSL.">Load TSL (WebGPU only)</button></div>
+    </div>
   </div>
-  <div class="actions">
-    <button id="resetBtn">Reset</button><button id="pngBtn">Render PNG</button><button id="exportBtn" class="primary">Export JSON</button>
+  <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+  <button id="redoBtn" title="Redo (Ctrl+Shift+Z / Ctrl+Y)" disabled>↷ Redo</button>
+  <button id="spaceBtn" title="Transform space: World / Local">World</button>
+  <div class="spacer"></div>
+  <div class="menu" id="projectMenu">
+    <button id="projectBtn">Scene / Project ▾</button>
+    <div class="popover right" id="projectPop">
+      <button id="resetBtn">Reset scene</button>
+      <button id="pngBtn">Render PNG</button>
+      <button id="exportBtn" class="primary">Export JSON</button>
+      <button id="importBtn">Import JSON / Bundle…</button>
+      <button id="bundleBtn">Export Bundle (.zip)</button>
+      <span class="small" data-tip="Export JSON writes a manifest: hierarchy, transforms, lights, materials (base / multiplier / effective), textures, effects, animations, post-process, environment, camera, renderer and asset references. It does not embed GLB, HDRI, texture or shader files. Export Bundle packs the JSON and every referenced asset into one .zip.">ⓘ what is exported?</span>
+    </div>
   </div>
+  <input id="modelFile" type="file" accept=".glb,.gltf" hidden>
+  <input id="glslFile" type="file" accept=".glsl,.frag,.vert,.fs,.vs,.txt" multiple hidden>
+  <input id="jsonFile" type="file" accept=".json,.zip,application/json,application/zip" hidden>
 </header>
 <main class="layout">
 <aside class="sidebar">
-  <section class="section">
-    <div class="section-head"><h3>Scene Outliner</h3><div class="outliner-tools"><button id="outlinerExpand" title="Expand all">＋</button><button id="outlinerCollapse" title="Collapse all">－</button></div></div>
+  <section class="sec" id="hdriSec">
+    <div class="sec-head"><h3>HDRI</h3><span class="tip" data-tip="Load an .hdr or .exr equirectangular image. It lights the scene (PMREM) and can be shown as the background. Undo/Redo switches between HDRIs without reloading.">ⓘ</span>
+      <span class="grow small" id="hdriName">No environment loaded</span>
+      <label class="btn">Load<input id="hdriFile" type="file" accept=".hdr,.exr" hidden></label><button id="clearHdri" title="Remove HDRI">✕</button></div>
+    <div class="grid g4">
+      <div class="f"><label>Intensity</label><input id="envIntensity" type="number" min="0" max="20" step=".1" value="1"></div>
+      <div class="f"><label>Rot °</label><input id="envRotation" type="number" step="1" value="0"></div>
+      <div class="f"><label>BG str</label><input id="bgStrength" type="number" min="0" max="5" step=".1" value="1"></div>
+      <div class="f"><label>BG blur</label><input id="bgBlur" type="number" min="0" max="1" step=".05" value="0"></div>
+    </div>
+    <div class="grid g3" style="margin-top:3px">
+      <div class="f"><label>BG rot °</label><input id="bgRotation" type="number" step="1" value="0" disabled></div>
+      <label class="check"><input id="linkBgRotation" type="checkbox" checked>Link rot</label>
+      <label class="check"><input id="showBackground" type="checkbox" checked>Show BG</label>
+    </div>
+  </section>
+  <section class="sec" id="outlinerSec">
+    <div class="sec-head"><h3>Outliner</h3><span class="tip" data-tip="Click to select · eye = show/hide · lock = protect from selection · × = delete · drag an item onto another to make it a child (drop on the OBJECTS header to move it back to the root). Shift+click in the viewport selects the exact mesh inside a model.">ⓘ</span><span class="grow small" id="sceneStats" style="text-align:right">0 objects · 0 lights</span></div>
     <div id="sceneOutliner" class="outliner"></div>
-    <div class="small" style="margin-top:7px">Click to select · Double-click name to rename · Eye to toggle visibility · Lock to protect selection</div>
   </section>
-  <section class="section">
-    <div class="section-head"><h3>Environment / HDRI</h3></div>
-    <label class="filebox">Load HDR / EXR<input id="hdriFile" type="file" accept=".hdr,.exr"></label>
-    <div id="hdriName" class="small" style="margin-top:7px">No environment loaded</div>
-    <div class="row">
-      <div class="field"><label>Environment intensity</label><input id="envIntensity" type="number" min="0" max="20" step=".1" value="1"></div>
-      <div class="field"><label>Rotation (°)</label><input id="envRotation" type="number" step="1" value="0"></div>
-    </div>
-    <div class="row">
-      <div class="field"><label>Background strength</label><input id="bgStrength" type="number" min="0" max="5" step=".1" value="1"></div>
-      <div class="field"><label>Background blur</label><input id="bgBlur" type="number" min="0" max="1" step=".05" value="0"></div>
-    </div>
-    <div class="row">
-      <div class="field"><label>Background rotation (°)</label><input id="bgRotation" type="number" step="1" value="0" disabled></div>
-      <div class="field"><label>&nbsp;</label><label class="checkline" style="margin:6px 0 0"><input id="linkBgRotation" type="checkbox" checked> Link to environment</label></div>
-    </div>
-    <label class="checkline"><input id="showBackground" type="checkbox" checked> Show HDRI background</label>
-    <button id="clearHdri" class="full">Clear HDRI</button>
+  <section class="sec" id="postSec">
+    <div class="sec-head"><h3>Post Process</h3><span class="tip" data-tip="Stack of screen-space effects. Order matters (top runs first). Anti-aliasing always runs last. Effects are used by Render PNG, saved in the JSON and can be undone.">ⓘ</span><span class="grow"></span>
+      <select id="postAdd" style="width:104px"><option value="">+ Add effect</option><option value="bloom">Bloom</option><option value="dof">Depth of Field</option><option value="glitch">Glitch</option><option value="film">Film</option><option value="pixel">Pixel</option><option value="aa">Anti-aliasing</option></select></div>
+    <div id="postStack"></div>
   </section>
-  <section class="section">
-    <div class="section-head"><h3>Lighting</h3><span class="pill" id="lightCount">0 lights</span></div>
-    <div class="row three">
-      <button data-add="directional">+ Dir</button><button data-add="point">+ Point</button><button data-add="spot">+ Spot</button>
+  <section class="sec" id="rendererSec">
+    <div class="sec-head"><h3>Renderer</h3></div>
+    <div class="grid g3">
+      <div class="f"><label>Tone map</label><select id="toneMapping"><option value="aces">ACES</option><option value="neutral">Neutral</option><option value="none">None</option><option value="reinhard">Reinhard</option></select></div>
+      <div class="f"><label>Exposure</label><input id="exposure" type="number" min=".01" max="5" step=".05" value="1"></div>
+      <div class="f"><label>Pixel ratio</label><select id="pixelRatio"><option>1</option><option selected>1.5</option><option>2</option></select></div>
+      <div class="f"><label>Shadow map</label><select id="shadowQuality"><option>1024</option><option selected>2048</option><option>4096</option></select></div>
+      <label class="check"><input id="shadows" type="checkbox" checked>Shadows</label>
+      <label class="check"><input id="outlines" type="checkbox" checked>Outline</label>
     </div>
-    <button data-add="area" class="full">+ Area Light</button>
-  </section>
-  <section class="section">
-    <div class="section-head"><h3>Preview Objects</h3></div>
-    <div class="row"><button data-object="sphere">+ Sphere</button><button data-object="cube">+ Cube</button></div>
-    <div class="row"><button data-object="torus">+ Torus Knot</button><button data-object="plane">+ Ground</button></div>
-    <label class="filebox" style="margin-top:8px">Load 3D model (.glb / .gltf)<input id="modelFile" type="file" accept=".glb,.gltf"></label>
-  </section>
-  <section class="section">
-    <div class="section-head"><h3>Renderer</h3></div>
-    <div class="row">
-      <div class="field"><label>Tone mapping</label><select id="toneMapping"><option value="aces">ACES Filmic</option><option value="neutral">Neutral</option><option value="none">None</option><option value="reinhard">Reinhard</option></select></div>
-      <div class="field"><label>Exposure</label><input id="exposure" type="number" min=".01" max="5" step=".05" value="1"></div>
-    </div>
-    <div class="row">
-      <div class="field"><label>Pixel ratio</label><select id="pixelRatio"><option>1</option><option selected>1.5</option><option>2</option></select></div>
-      <div class="field"><label>Shadow map</label><select id="shadowQuality"><option>1024</option><option selected>2048</option><option>4096</option></select></div>
-    </div>
-    <label class="checkline"><input id="shadows" type="checkbox" checked> Enable shadows</label>
-    <label class="checkline"><input id="outlines" type="checkbox" checked> Outlined selected object</label>
   </section>
 </aside>
 <section class="viewport-wrap">
   <div id="viewport"></div>
-  <div class="viewport-label">REALTIME WEBGL VIEWPORT</div>
-  <div class="viewport-help"><kbd>Q</kbd> Select · <kbd>W</kbd> Move · <kbd>E</kbd> Rotate · <kbd>R</kbd> Scale · <kbd>Del</kbd> Delete · <kbd>Ctrl Z</kbd> Undo</div>
+  <div class="viewport-label" id="viewportLabel">WEBGL · SELECT</div>
+  <div class="playbar"><button id="playBtn" title="Play / pause animations and effects">⏸</button><button id="timeResetBtn" title="Restart time">⏮</button><span class="small" id="timeLabel">0.0s</span></div>
+  <div class="viewport-help"><kbd>Q</kbd> Select · <kbd>W</kbd> Move · <kbd>E</kbd> Rotate · <kbd>R</kbd> Scale · <kbd>F</kbd> Focus · <kbd>Del</kbd> Delete · <kbd>Ctrl Z</kbd> Undo</div>
 </section>
 <aside class="sidebar right">
-  <section class="section">
-    <div class="section-head"><h3 id="inspectorTitle">Inspector</h3></div>
-    <div id="inspector"><div class="small">Select an object or light to edit its properties.</div></div>
-  </section>
-  <section class="section">
-    <div class="section-head"><h3>Camera</h3></div>
-    <div class="row">
-      <div class="field"><label>Field of view</label><input id="cameraFov" type="number" min="10" max="120" value="40"></div>
-      <div class="field"><label>Near clip</label><input id="cameraNear" type="number" min=".001" step=".01" value=".1"></div>
+  <section class="sec" id="cameraSec">
+    <div class="sec-head"><h3>Camera</h3><span class="grow"></span><button id="cameraReset">Reset</button></div>
+    <div class="grid g4">
+      <div class="f"><label>FOV</label><input id="cameraFov" type="number" min="10" max="120" value="40"></div>
+      <div class="f"><label>Near</label><input id="cameraNear" type="number" min=".001" step=".01" value=".1"></div>
+      <div class="f"><label>Far</label><input id="cameraFar" type="number" min="10" step="10" value="1000"></div>
+      <div class="f"><label>Target Y</label><input id="cameraTargetY" type="number" step=".1" value="1"></div>
     </div>
-    <div class="row">
-      <div class="field"><label>Far clip</label><input id="cameraFar" type="number" min="10" step="10" value="1000"></div>
-      <div class="field"><label>Focus target Y</label><input id="cameraTargetY" type="number" step=".1" value="1"></div>
-    </div>
-    <button id="cameraReset" class="full">Reset camera</button>
   </section>
-  <section class="section">
-    <div class="section-head"><h3>Scene / Project</h3></div>
-    <div class="small" id="sceneStats">0 objects · 0 lights</div><hr>
-    <button id="importBtn" class="full">Import Scene (JSON / Bundle)</button><input id="jsonFile" type="file" accept=".json,.zip,application/json,application/zip" hidden>
-    <button id="bundleBtn" class="full" style="margin-top:7px">Export Bundle (.zip)</button>
-    <div id="importReport" class="report" hidden></div>
-    <div class="small" style="margin-top:8px">Export JSON writes a manifest: scene hierarchy, transforms, lights, materials (base / multiplier / effective), environment, camera, renderer and asset references. It does not embed GLB or HDRI data. Export Bundle packs the JSON and the referenced assets into one .zip.</div>
+  <section class="sec" id="inspectorSec">
+    <div class="sec-head"><h3 id="inspectorTitle">Inspector</h3></div>
+    <div id="inspector"><div class="small">Select an object or light to inspect its properties.</div></div>
   </section>
 </aside>
 </main>
 <div id="status" role="status"></div>
+<div id="importReport" class="report" hidden></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

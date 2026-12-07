@@ -2,16 +2,21 @@ import * as THREE from 'three';
 import { $, el } from '../utils/Helpers.js';
 import { captureEntity, applyEntity } from '../objects/EntityState.js';
 import { MaterialPanel } from './MaterialPanel.js';
+import { EffectPanel } from './EffectPanel.js';
+import { AnimationPanel } from './AnimationPanel.js';
+import { grid, field, numInput, checkInput, colorInput } from './widgets.js';
 
 const D = THREE.MathUtils;
 const fmt = v => Number(v).toFixed(3);
 
-/** Context-sensitive property panel. Edits are history commands; transform inputs follow the gizmo in real time without rebuilding the panel. */
+/** Compact, context-sensitive property panel. Edits are history commands; transform inputs follow the gizmo in real time. */
 export class Inspector {
   #live = [];
   constructor(deps) {
     Object.assign(this, deps);
-    this.materialPanel = new MaterialPanel({ materials: deps.materials, bus: deps.bus });
+    this.materialPanel = new MaterialPanel({ materials: deps.materials, textures: deps.textures, shaders: deps.shaders, bus: deps.bus });
+    this.effectPanel = new EffectPanel({ effects: deps.effects, history: deps.history });
+    this.animationPanel = new AnimationPanel({ animations: deps.animations, history: deps.history, bus: deps.bus });
     deps.bus.on('selection:changed', () => this.render());
     deps.bus.on('material:assigned', () => this.render());
     deps.bus.on('transform:changed', () => this.#refreshLive());
@@ -23,18 +28,17 @@ export class Inspector {
     const root = this.root, sel = this.selection.selected;
     this.#live = []; root.replaceChildren();
     if (!sel) { $('inspectorTitle').textContent = 'Inspector'; root.append(el('div', 'small', 'Select an object or light to inspect its properties.')); return; }
-    const isLight = sel.isLight;
+    const isLight = sel.isLight, isFx = this.effects.isEffect(sel);
     $('inspectorTitle').textContent = isLight ? 'Light properties' : 'Object properties';
-    root.append(this.#field('Name', sel.name, v => { sel.name = v; }, 'text', undefined, sel));
-    root.append(el('div', 'small', `Parent: ${sel.parent === this.sceneMgr.scene ? 'Scene' : sel.parent?.name || '—'}`));
+    const head = el('div', 'entity-head'); head.append(el('span', 'entity-name', sel.name), el('span', 'pill', isFx ? 'EFFECT' : sel.type), el('span', 'grow small', `Parent: ${sel.parent === this.sceneMgr.scene ? 'Scene' : sel.parent?.name || '—'}`));
+    root.append(head);
     root.append(this.#vector('Position', sel, () => sel.position.toArray(), (i, v) => sel.position.setComponent(i, v)));
     if (isLight) {
-      root.append(this.#row(this.#field('Color', sel.color.getHex(), v => sel.color.set(v), 'color', undefined, sel),
-        this.#field('Intensity', sel.intensity, v => sel.intensity = v, 'number', '.1', sel)));
-      if (sel.isPointLight || sel.isSpotLight) root.append(this.#row(this.#field('Distance', sel.distance, v => sel.distance = v, 'number', undefined, sel), this.#field('Decay', sel.decay, v => sel.decay = v, 'number', undefined, sel)));
-      if (sel.isSpotLight) root.append(this.#row(this.#field('Spot angle (°)', D.radToDeg(sel.angle), v => sel.angle = D.degToRad(v), 'number', undefined, sel), this.#field('Penumbra', sel.penumbra, v => sel.penumbra = v, 'number', undefined, sel)));
+      root.append(grid(2, this.#color('Color', sel.color.getHex(), v => sel.color.set(v), sel), this.#num('Intensity', sel.intensity, v => sel.intensity = v, .1, sel)));
+      if (sel.isPointLight || sel.isSpotLight) root.append(grid(2, this.#num('Distance', sel.distance, v => sel.distance = v, 1, sel), this.#num('Decay', sel.decay, v => sel.decay = v, .1, sel)));
+      if (sel.isSpotLight) root.append(grid(2, this.#num('Spot angle (°)', D.radToDeg(sel.angle), v => sel.angle = D.degToRad(v), 1, sel), this.#num('Penumbra', sel.penumbra, v => sel.penumbra = v, .05, sel)));
       if (sel.isRectAreaLight) {
-        root.append(this.#row(this.#field('Width', sel.width, v => sel.width = v, 'number', undefined, sel), this.#field('Height', sel.height, v => sel.height = v, 'number', undefined, sel)));
+        root.append(grid(2, this.#num('Width', sel.width, v => sel.width = v, .1, sel), this.#num('Height', sel.height, v => sel.height = v, .1, sel)));
         root.append(this.#vector('Rotation (°)', sel, () => [D.radToDeg(sel.rotation.x), D.radToDeg(sel.rotation.y), D.radToDeg(sel.rotation.z)], (i, v) => { sel.rotation['xyz'[i]] = D.degToRad(v); }));
       }
       if (sel.target) {                                              // direction comes from the target position, never from rotation
@@ -42,42 +46,29 @@ export class Inspector {
         const tg = el('button', 'full' + (this.selection.targetMode ? ' active' : ''), this.selection.targetMode ? 'Gizmo moves: target (click for light)' : 'Move target with gizmo');
         tg.id = 'targetGizmoBtn'; tg.onclick = () => this.selection.setTargetMode(!this.selection.targetMode); root.append(tg);
       }
-      if (sel.shadow) root.append(this.#field('Cast shadow', sel.castShadow, v => sel.castShadow = v, 'checkbox', undefined, sel));
+      if (sel.shadow) { const c = checkInput('Cast shadow', sel.castShadow, v => this.#edit('Edit Cast shadow', sel, () => sel.castShadow = v)); root.append(c); }
     } else {
       root.append(this.#vector('Rotation (°)', sel, () => [D.radToDeg(sel.rotation.x), D.radToDeg(sel.rotation.y), D.radToDeg(sel.rotation.z)], (i, v) => { sel.rotation['xyz'[i]] = D.degToRad(v); }));
       root.append(this.#vector('Scale', sel, () => sel.scale.toArray(), (i, v) => sel.scale.setComponent(i, v)));
-      if (sel.userData.phatarianAssetId) {
-        const a = this.assets.get(sel.userData.phatarianAssetId);
-        root.append(el('div', 'small', `Asset: ${a ? a.fileName : 'missing'} · ${sel.animations?.length || 0} animation clip(s)`));
-      }
-      const mp = this.materialPanel.render(sel); if (mp) root.append(mp);
+      if (sel.userData.phatarianAssetId) { const a = this.assets.get(sel.userData.phatarianAssetId); root.append(el('div', 'small', `Asset: ${a ? a.fileName : 'missing'} · ${sel.animations?.length || 0} clip(s)`)); }
     }
+    root.append(this.animationPanel.render(sel));
+    if (isFx) root.append(this.effectPanel.render(sel));
+    else if (!isLight) { const mp = this.materialPanel.render(sel); if (mp) root.append(mp); }
     const actions = el('div', 'two-buttons');
     const dup = el('button', '', 'Duplicate'); dup.onclick = () => this.objects.duplicate(sel);
     const del = el('button', 'danger', 'Delete'); del.onclick = () => this.objects.remove(sel);
     actions.append(dup, del); root.append(actions);
   }
-
-  #row(...items) { const r = el('div', 'row'); items.forEach(x => r.append(x)); return r; }
-  #field(label, value, onChange, type = 'number', step, sel) {
-    const w = el('div', 'field'), input = el('input'); input.type = type;
-    if (type === 'color') input.value = '#' + new THREE.Color(value).getHexString(); else if (type === 'checkbox') input.checked = !!value; else input.value = value;
-    if (step !== undefined) input.step = step;
-    input.onchange = () => {
-      const v = type === 'color' || type === 'text' ? input.value : type === 'checkbox' ? input.checked : Number(input.value);
-      this.#edit(`Edit ${label}`, sel, () => onChange(v));
-    };
-    w.append(el('label', '', label), input); return w;
-  }
+  #num(label, value, onChange, step, sel) { const i = numInput(value, { step, onChange: v => this.#edit(`Edit ${label}`, sel, () => onChange(v)) }); return field(label, i); }
+  #color(label, value, onChange, sel) { return field(label, colorInput('#' + new THREE.Color(value).getHexString(), v => this.#edit(`Edit ${label}`, sel, () => onChange(v)))); }
   #vector(title, sel, get, set) {
-    const box = el('div'); box.style.margin = '10px 0'; box.append(el('label', '', title));
-    const r = el('div', 'row three');
-    ['X', 'Y', 'Z'].forEach((axis, i) => {
-      const w = el('div'), inp = el('input'); inp.type = 'number'; inp.step = .1; inp.value = fmt(get()[i]);
+    const row = el('div', 'row three vec'), lab = el('label', '', title); lab.title = title; row.append(lab);
+    [0, 1, 2].forEach(i => {
+      const inp = el('input'); inp.type = 'number'; inp.step = .1; inp.title = 'XYZ'[i]; inp.value = fmt(get()[i]);
       inp.onchange = () => this.#edit(title, sel, () => set(i, Number(inp.value) || 0));
-      this.#live.push({ input: inp, get: () => get()[i] });
-      w.append(el('label', '', axis), inp); r.append(w);
+      this.#live.push({ input: inp, get: () => get()[i] }); row.append(inp);
     });
-    box.append(r); return box;
+    return row;
   }
 }

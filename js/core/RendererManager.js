@@ -22,12 +22,15 @@ export class RendererManager {
     viewport.appendChild(renderer.domElement);
 
     this.composer = new EffectComposer(renderer);
-    this.composer.addPass(new RenderPass(scene, camera));
+    this.renderPass = new RenderPass(scene, camera);
+    this.composer.addPass(this.renderPass);
     const outline = this.outlinePass = new OutlinePass(new THREE.Vector2(1, 1), scene, camera);
-    outline.edgeStrength = 4; outline.edgeGlow = .25; outline.edgeThickness = 1.5;
+    outline.edgeStrength = 4; outline.edgeGlow = 0; outline.edgeThickness = 1.5;      // outline only, no glow
     outline.visibleEdgeColor.set('#8be2da'); outline.hiddenEdgeColor.set('#355b59');
     this.composer.addPass(outline);
-    this.composer.addPass(new OutputPass());
+    this.outputPass = new OutputPass();
+    this.composer.addPass(this.outputPass);
+    this.msaa = 0;
 
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.pmrem.compileEquirectangularShader();
@@ -41,11 +44,25 @@ export class RendererManager {
     if (!w || !h) return;
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h); this.composer.setSize(w, h); this.outlinePass.setSize(w, h);
+    this.onResize?.(w, h);
   }
-  render() { this.composer.render(); }
+  /** Chain: RenderPass -> user effects -> outline -> OutputPass (tone mapping) -> anti-aliasing passes. */
+  setPasses(before, after) {
+    const c = this.composer; c.passes.length = 0;
+    for (const p of [this.renderPass, ...before, this.outlinePass, this.outputPass, ...after]) c.addPass(p);
+    this.resize();
+  }
+  /** Hardware multisampling of the composer targets (the renderer's own antialias flag does not reach them). */
+  setMSAA(n) {
+    if (n === this.msaa) return; this.msaa = n;
+    for (const rt of [this.composer.renderTarget1, this.composer.renderTarget2]) { rt.samples = n; rt.dispose(); }
+  }
+  render() { this.beforeRender?.(); this.composer.render(); this.afterRender?.(); }
   captureBlob() {
-    this.composer.render();
-    return new Promise(res => this.renderer.domElement.toBlob(res, 'image/png'));
+    this.onCapture?.(true);
+    this.render();
+    const blob = new Promise(res => this.renderer.domElement.toBlob(res, 'image/png'));
+    return blob.finally(() => this.onCapture?.(false));
   }
   setOutlined(list) { this.outlinePass.selectedObjects = list; }
 

@@ -1,6 +1,6 @@
-/** Global shortcuts: Q/W/E/R tools, Delete/Backspace, Ctrl/Cmd+Z (undo), Ctrl/Cmd+Shift+Z or Ctrl+Y (redo). */
+/** Global shortcuts: Q/W/E/R tools, F focus, Delete/Backspace, Ctrl/Cmd+Z (undo), Ctrl/Cmd+Shift+Z or Ctrl+Y (redo). */
 export class KeyboardManager {
-  constructor({ history, selection, objects, transform }) {
+  constructor({ history, selection, objects, transform, focus }) {
     window.addEventListener('keydown', e => {
       const t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
@@ -16,6 +16,7 @@ export class KeyboardManager {
       if (k === 'w') transform.setTool('translate');
       if (k === 'e') transform.setTool('rotate');
       if (k === 'r') transform.setTool('scale');
+      if (k === 'f') focus.focus(selection.selected);
     });
   }
 }

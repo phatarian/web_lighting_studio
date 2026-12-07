@@ -13,7 +13,7 @@ Mở một **Issue** trên GitHub và ghi rõ: các bước tái hiện, kết q
    ```bash
    npm ci
    pip install playwright && playwright install chromium
-   python3 tests/regression.py
+   python3 tests/regression.py && python3 tests/regression_v11.py
    ```
 4. Mở Pull Request, mô tả thay đổi và cách bạn đã kiểm tra.
 

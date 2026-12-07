@@ -1,17 +1,12 @@
 import { $, downloadBlob } from '../utils/Helpers.js';
 
-/** Top bar: Q/W/E/R tools, World/Local, Undo/Redo, Reset, Render PNG, Export JSON. */
+const TOOL = { select: 'SELECT', translate: 'MOVE', rotate: 'ROTATE', scale: 'SCALE' };
+
+/** Header actions: World/Local, Undo/Redo, and the items of the Scene / Project menu (Reset, Render PNG, Export JSON). */
 export class Toolbar {
   constructor({ transform, history, serialization, rendererMgr, bus, onReset }) {
     this.bus = bus;
-    $('toolSelect').onclick = () => transform.setTool('select');
-    $('toolMove').onclick = () => transform.setTool('translate');
-    $('toolRotate').onclick = () => transform.setTool('rotate');
-    $('toolScale').onclick = () => transform.setTool('scale');
-    bus.on('tool:changed', mode => {
-      document.querySelectorAll('.tool-button').forEach(b => b.classList.remove('active'));
-      $('tool' + { select: 'Select', translate: 'Move', rotate: 'Rotate', scale: 'Scale' }[mode]).classList.add('active');
-    });
+    bus.on('tool:changed', mode => { $('viewportLabel').textContent = `WEBGL · ${TOOL[mode]}`; });
     $('spaceBtn').onclick = () => transform.toggleSpace();
     bus.on('space:changed', s => { $('spaceBtn').textContent = s === 'world' ? 'World' : 'Local'; });
     $('undoBtn').onclick = () => history.undo();
@@ -25,7 +20,7 @@ export class Toolbar {
       try {
         const { json, warnings } = serialization.exportJSON();
         downloadBlob(new Blob([json], { type: 'application/json;charset=utf-8' }), 'phatarian_scene.json');
-        const missing = serialization.pending?.doc ? ` · ${serialization.pending.doc.assets.length ? 'some assets were missing on import and are not included' : ''}` : '';
+        const missing = serialization.pending?.doc ? ' · some assets were missing on import and are not included' : '';
         bus.emit('toast', `JSON exported · ${json.length.toLocaleString()} characters${warnings.length ? ` · ${warnings.length} warning(s)` : ''}${missing}`);
       } catch (err) { console.error(err); bus.emit('toast', 'JSON export error: ' + err.message); }
     };

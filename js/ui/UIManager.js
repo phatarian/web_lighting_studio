@@ -2,7 +2,7 @@ import { $ } from '../utils/Helpers.js';
 
 /** Sidebar bindings (add buttons, HDRI, renderer, camera, model file), toast, and DOM sync after history/import. Every change is a history command. */
 export class UIManager {
-  constructor({ bus, environment, rendererMgr, cameraMgr, orbit, objects, assets, history }) {
+  constructor({ bus, environment, rendererMgr, cameraMgr, orbit, objects, assets, history, shaders, animations, effects }) {
     Object.assign(this, { bus, environment, rendererMgr, cameraMgr, orbit });
     bus.on('toast', msg => this.toast(msg));
     bus.on('settings:changed', () => this.sync());
@@ -10,6 +10,17 @@ export class UIManager {
 
     document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => objects.addLight(b.dataset.add));
     document.querySelectorAll('[data-object]').forEach(b => b.onclick = () => objects.add(b.dataset.object));
+    document.querySelectorAll('[data-effect]').forEach(b => b.onclick = () => objects.addEffect(b.dataset.effect));
+    $('addModelBtn').onclick = () => $('modelFile').click();
+    $('addGlslBtn').onclick = () => $('glslFile').click();
+    $('glslFile').onchange = async e => {
+      const files = [...e.target.files]; if (!files.length) return;
+      try { await shaders.addObject(files); this.toast('GLSL shader object added'); } catch (err) { console.error(err); this.toast('GLSL: ' + err.message); } finally { e.target.value = ''; }
+    };
+    // Play / pause for animations + effects
+    $('playBtn').onclick = () => animations.setPlaying(!animations.playing);
+    $('timeResetBtn').onclick = () => { animations.resetTime(); effects.restartAll(); };
+    bus.on('play:changed', on => { $('playBtn').textContent = on ? '⏸' : '▶'; });
 
     // Environment
     const envEdit = (label, mutate) => history.change(label, () => environment.capture(), s => environment.applyState(s), mutate);

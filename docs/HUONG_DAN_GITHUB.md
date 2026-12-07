@@ -3,7 +3,7 @@
 ## 0. Chuẩn bị
 - Dự án là **mã nguồn mở công khai (Public)**: ai cũng xem, tải, dùng, đóng góp được. Người dùng ứng dụng **không cần tài khoản**.
 - Riêng bạn (người đăng) cần **một tài khoản GitHub miễn phí** để tạo repo. Đây là yêu cầu của GitHub, không phải của ứng dụng. Người muốn báo lỗi hoặc gửi Pull Request cũng cần tài khoản GitHub; người chỉ dùng ứng dụng thì không.
-- Giải nén `phatarian-lighting-studio-v1.0.0.zip`.
+- Giải nén `phatarian-lighting-studio-v1.1.0.zip`.
 - Mở file `LICENSE`, thay `<TÊN CỦA BẠN / YOUR NAME>` bằng tên (hoặc nickname) bạn muốn ghi bản quyền. Giấy phép MIT cho phép mọi người dùng/sửa/phân phối lại; nếu bạn muốn giấy phép khác (Apache-2.0, GPL…), hãy đổi trước khi đăng.
 
 ## 1. Tạo repo công khai
@@ -35,7 +35,7 @@ gh auth login            # đăng nhập bằng trình duyệt, không nhập m�
 
 git init
 git add .
-git commit -m "Phatarian Web Lighting Studio v1.0.0"
+git commit -m "Phatarian Web Lighting Studio v1.1.0"
 git branch -M main
 git remote add origin https://github.com/<tên-bạn>/phatarian-lighting-studio.git
 git push -u origin main
@@ -64,10 +64,10 @@ git push
 
 ## 5. Phát hành phiên bản (tùy chọn)
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
-Trên GitHub: **Releases → Draft a new release** → chọn tag `v1.0.0` → đính kèm file zip nếu muốn.
+Trên GitHub: **Releases → Draft a new release** → chọn tag `v1.1.0` → đính kèm file zip nếu muốn.
 
 ## 6. CI tự chạy test (đã cấu hình sẵn)
 File `.github/workflows/test.yml` tự chạy bộ test hồi quy mỗi lần push / pull request. Xem kết quả ở tab **Actions** của repo. Nếu một lần chạy đỏ, mở log của bước `python3 tests/regression.py` để xem kiểm tra nào thất bại.

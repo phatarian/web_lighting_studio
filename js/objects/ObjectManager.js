@@ -8,7 +8,7 @@ const material = (color = 0x9aa5aa, metalness = .65, roughness = .28) => new THR
 /** Entity lifecycle: create, attach/detach (with light helpers), duplicate, delete, reparent. All user actions are history commands. */
 export class ObjectManager {
   #serial = 0;
-  constructor({ sceneMgr, lighting, history, assets, bus }) { Object.assign(this, { sceneMgr, lighting, history, assets, bus }); }
+  constructor({ sceneMgr, lighting, history, assets, effects, bus }) { Object.assign(this, { sceneMgr, lighting, history, assets, effects, bus }); }
 
   createPrimitive(type, name, p = {}) {
     let geo, mat = material();
@@ -47,6 +47,8 @@ export class ObjectManager {
   add(type, name) { return this.#addCommand(this.createPrimitive(type, name), 'Add object'); }
   addLight(type) { return this.#addCommand(this.lighting.createLight(type), 'Add light'); }
   addModel(root, label = 'Import model') { return this.#addCommand(root, label); }
+  addEffect(preset) { return this.#addCommand(this.effects.create(preset), 'Add effect'); }
+  addEntity(obj, label = 'Add object') { return this.#addCommand(obj, label); }
   async importModelFile(file) {
     const entry = await this.assets.registerFile(file, 'model');
     try { const { root } = await this.assets.instantiateModel(entry.id); return this.addModel(root); }
@@ -56,6 +58,7 @@ export class ObjectManager {
     if (!obj) return null;
     let cp;
     if (obj.isLight) cp = this.lighting.cloneLight(obj);
+    else if (this.effects.isEffect(obj)) cp = this.effects.clone(obj);
     else {
       cp = obj.userData.phatarianAssetId ? cloneSkinned(obj) : obj.clone(true);
       if (obj.animations) cp.animations = obj.animations;

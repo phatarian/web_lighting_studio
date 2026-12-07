@@ -17,7 +17,16 @@ export class AssetManager {
   async registerFile(file, kind, id) {
     return this.registerBytes({ id, kind, fileName: file.name, mimeType: file.type || '', bytes: await file.arrayBuffer() });
   }
+  /** An existing asset of the same kind and file name with identical bytes, if any (so loading a file twice does not duplicate it). */
+  findDuplicate(kind, fileName, bytes) {
+    const a = new Uint8Array(bytes);
+    return this.list().find(e => {
+      if (e.kind !== kind || e.fileName !== fileName || e.byteLength !== a.length) return false;
+      const b = new Uint8Array(e.bytes); for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true;
+    }) || null;
+  }
   async registerBytes({ id, kind, fileName, mimeType = '', bytes }) {
+    if (!id) { const dup = this.findDuplicate(kind, fileName, bytes); if (dup) return dup; }
     const entry = { id: id || THREE.MathUtils.generateUUID(), kind, fileName, mimeType, bytes, byteLength: bytes.byteLength };
     if (kind === 'hdri') {
       const url = URL.createObjectURL(new Blob([bytes]));
@@ -26,6 +35,12 @@ export class AssetManager {
         entry.texture = await loader.loadAsync(url);
         entry.texture.mapping = THREE.EquirectangularReflectionMapping;
       } finally { URL.revokeObjectURL(url); }
+    }
+    if (kind === 'texture') {
+      entry.url = URL.createObjectURL(new Blob([bytes], { type: mimeType || 'image/png' }));
+      const img = new Image(); img.src = entry.url;
+      try { await img.decode(); } catch (e) { URL.revokeObjectURL(entry.url); throw new Error(`Cannot read image ${fileName}`); }
+      entry.image = img;
     }
     this.assets.set(entry.id, entry);
     return entry;

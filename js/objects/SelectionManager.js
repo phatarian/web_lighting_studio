@@ -40,10 +40,11 @@ export class SelectionManager {
     if (e.button !== 0 || this.transform.dragging) return;
     const sm = this.sceneMgr, rect = this.rendererMgr.domElement.getBoundingClientRect();
     this.pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    sm.scene.updateMatrixWorld();                                   // picks must use the current transforms, not the last drawn frame
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const roots = sm.roots.filter(o => o.visible && !o.userData?.phatarianLocked);
     const hit = this.raycaster.intersectObjects(roots, true).find(h => sm.isShown(h.object) && !sm.isLocked(h.object));
-    if (hit) this.select(e.shiftKey ? hit.object : sm.rootOf(hit.object));   // Shift+click picks the exact mesh inside a model
+    if (hit) { const t = e.shiftKey && !sm.isInternal(hit.object) ? hit.object : sm.rootOf(hit.object); this.select(t); }   // Shift+click picks the exact mesh inside a model
     else if (this.transform.tool === 'select') this.select(null);
   }
 }

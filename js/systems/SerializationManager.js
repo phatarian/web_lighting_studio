@@ -17,12 +17,12 @@ export class SerializationManager {
 
   // ------------------------------------------------------------------ scene state
   captureSceneState() {
-    return { roots: this.sceneMgr.roots.slice(), env: this.environment.capture(), renderer: this.rendererMgr.snapshot(), camera: this.cameraMgr.capture(this.orbit) };
+    return { roots: this.sceneMgr.roots.slice(), env: this.environment.capture(), renderer: this.rendererMgr.snapshot(), camera: this.cameraMgr.capture(this.orbit), post: this.post.capture() };
   }
   applySceneState(s) {
     for (const r of this.sceneMgr.roots) this.objects.detach(r, true);
     for (const r of s.roots) this.objects.attach(r, null, undefined, true);
-    this.environment.applyState(s.env); this.rendererMgr.applySettings(s.renderer); this.cameraMgr.apply(s.camera, this.orbit);
+    this.environment.applyState(s.env); this.rendererMgr.applySettings(s.renderer); this.post.applyState(s.post ?? []); this.cameraMgr.apply(s.camera, this.orbit);
     this.selection.select(null);
     this.bus.emit('scene:changed'); this.bus.emit('settings:changed');
   }
@@ -41,18 +41,21 @@ export class SerializationManager {
   #collect() {
     const sm = this.sceneMgr, issues = [], entities = [], mats = new Map(), usedAssets = new Set();
     const visit = (o, parent) => {
-      const kind = o.isLight ? 'light' : o.userData.phatarianAssetId ? 'model' : (o.userData.phatarianType && o.userData.phatarianType !== 'model') ? 'primitive' : 'node';
+      const kind = o.isLight ? 'light' : o.userData.phatarianAssetId ? 'model' : o.userData.phatarianType === 'effect' ? 'effect' : (o.userData.phatarianType && o.userData.phatarianType !== 'model') ? 'primitive' : 'node';
       const e = { uuid: o.uuid, name: o.name, type: o.type, kind, parent: parent ? parent.uuid : null,
         children: o.children.filter(c => !sm.isInternal(c)).map(c => c.uuid),
         transform: { position: o.position.toArray(), rotation: [o.rotation.x, o.rotation.y, o.rotation.z, o.rotation.order], scale: o.scale.toArray() },
         visible: o.visible, locked: !!o.userData.phatarianLocked, userData: normalize(userDataOf(o), `$.entities["${o.name}"].userData`, issues, true) ?? {},
         shadow: { cast: o.castShadow, receive: o.receiveShadow } };
-      if (kind === 'model') { e.asset = { assetId: o.userData.phatarianAssetId }; e.modelPath = ''; usedAssets.add(o.userData.phatarianAssetId); if (o.animations?.length) e.animations = o.animations.map(a => a.name); }
+      if (kind === 'model') { e.asset = { assetId: o.userData.phatarianAssetId }; e.modelPath = ''; usedAssets.add(o.userData.phatarianAssetId); if (o.animations?.length) e.clipNames = o.animations.map(a => a.name); }
       if (o.userData.phatarianPath !== undefined && kind !== 'model') {
         let r = parent; while (r && !r.userData.phatarianAssetId) r = r.parent;
         e.modelRoot = r ? r.uuid : o.userData.phatarianModelRoot; e.modelPath = o.userData.phatarianPath;
       }
       if (kind === 'primitive') e.primitive = { type: o.userData.phatarianType };
+      if (kind === 'effect') e.effect = { preset: o.userData.phatarianEffect.preset, params: o.userData.phatarianEffect.params };
+      if (o.userData.phatarianAnimations?.length) e.animations = o.userData.phatarianAnimations;
+      if (o.userData.phatarianClips) e.clips = o.userData.phatarianClips;
       if (o.geometry) e.geometry = kind === 'primitive' ? { type: o.geometry.type, parameters: o.geometry.parameters } : { type: o.geometry.type };
       if (o.isMesh) {
         const arr = Array.isArray(o.material) ? o.material : [o.material];
@@ -72,6 +75,10 @@ export class SerializationManager {
     for (const r of sm.roots) visit(r, null);
 
     const env = this.environment.snapshot(), assets = [];
+    for (const r of mats.values()) {
+      for (const t of r.rec.textures) if (t.assetId) usedAssets.add(t.assetId);
+      const sh = r.rec.shader; if (sh) { if (sh.vertexAssetId) usedAssets.add(sh.vertexAssetId); if (sh.fragmentAssetId) usedAssets.add(sh.fragmentAssetId); }
+    }
     if (env.assetId) usedAssets.add(env.assetId);
     for (const id of usedAssets) {
       const a = this.assets.get(id);
@@ -86,7 +93,7 @@ export class SerializationManager {
         exportedAt: new Date().toISOString(), renderer: { type: 'WebGLRenderer' },
         colorManagement: { enabled: THREE.ColorManagement.enabled, workingColorSpace: THREE.ColorManagement.workingColorSpace, outputColorSpace: this.rendererMgr.renderer.outputColorSpace },
         coordinateSystem: { handedness: 'right', up: '+Y', forward: '-Z' }, units: { length: 'meter', angle: 'radian (environment rotation fields are in degrees)' } },
-      assets, environment: env, renderer: this.rendererMgr.snapshot(),
+      assets, environment: env, renderer: this.rendererMgr.snapshot(), postProcess: this.post.capture().map(({ type, enabled, params }) => ({ type, enabled, params })),
       camera: { type: 'PerspectiveCamera', fov: cam.fov, aspect: cam.aspect, near: cam.near, far: cam.far, zoom: cam.zoom, position: cam.position.toArray(),
         rotation: [cam.rotation.x, cam.rotation.y, cam.rotation.z, cam.rotation.order],
         orbit: { target: this.orbit.target.toArray(), enableDamping: oc.enableDamping, dampingFactor: oc.dampingFactor, minDistance: finiteOrNull(oc.minDistance), maxDistance: finiteOrNull(oc.maxDistance),
@@ -168,6 +175,7 @@ export class SerializationManager {
         for (const n of m.nodes.values()) n.userData.phatarianModelRoot = e.uuid;
       } else if (e.kind === 'primitive') obj = this.objects.createPrimitive(e.primitive.type, e.name, e.geometry?.parameters || {});
       else if (e.kind === 'light') obj = this.lighting.createLight(lightType(e.light.type), e.name);
+      else if (e.kind === 'effect') obj = this.effects.create(e.effect.preset, e.name, e.effect.params);
       else if (e.kind !== 'node') { report.unsupported.push(`Entity "${e.name}" has unsupported kind "${e.kind}"`); continue; }
       if (obj) { obj.uuid = e.uuid; this.#applyEntity(obj, e); byUuid.set(e.uuid, obj); }
     }
@@ -184,7 +192,7 @@ export class SerializationManager {
     const skipped = ents.filter(e => !byUuid.has(e.uuid)).length;
     if (skipped && !report.missing.length) report.warnings.push(`${skipped} entities could not be restored`);
     const roots = ents.filter(e => !e.parent && byUuid.has(e.uuid)).map(e => byUuid.get(e.uuid));
-    this.#applyMaterials(doc, byUuid, report);
+    this.#applyMaterials(doc, byUuid, report, resolved);
 
     const ev = doc.environment || {}, missingEnv = ev.assetId && !resolved.has(ev.assetId);
     const env = { assetId: ev.assetId && resolved.has(ev.assetId) ? resolved.get(ev.assetId).id : null, pendingName: missingEnv ? ev.hdriFile ?? null : null,
@@ -192,12 +200,13 @@ export class SerializationManager {
         backgroundRotation: num(ev.backgroundRotationDegrees, 0), linkRotation: ev.linkBackgroundRotation ?? true, showBackground: ev.showBackground ?? true } };
     const c = doc.camera, cur = this.cameraMgr.capture(this.orbit);
     const camera = c ? { fov: c.fov, near: c.near, far: c.far, position: c.position, target: c.orbit?.target ?? c.target } : cur;
-    return { roots, env, renderer: Object.keys(doc.renderer || {}).length ? doc.renderer : this.rendererMgr.snapshot(), camera };
+    return { roots, env, renderer: Object.keys(doc.renderer || {}).length ? doc.renderer : this.rendererMgr.snapshot(), camera, post: doc.postProcess ?? [] };
   }
   #applyEntity(o, e) {
     const t = e.transform;
     o.name = e.name; o.position.fromArray(t.position); o.rotation.set(t.rotation[0], t.rotation[1], t.rotation[2], t.rotation[3] || 'XYZ'); o.scale.fromArray(t.scale);
     o.visible = e.visible !== false; o.userData = { ...o.userData, ...(e.userData || {}), phatarianLocked: !!e.locked };
+    o.userData.phatarianAnimations = JSON.parse(JSON.stringify(e.animations ?? [])); if (e.clips) o.userData.phatarianClips = JSON.parse(JSON.stringify(e.clips));
     if (e.shadow) { o.castShadow = !!e.shadow.cast; o.receiveShadow = !!e.shadow.receive; }
     const L = e.light; if (!L || !o.isLight) return;
     o.color.set(L.color); o.intensity = L.intensity;
@@ -205,11 +214,17 @@ export class SerializationManager {
     if (L.target && o.target) o.target.position.fromArray(L.target);
     if (L.shadow && o.shadow) { o.shadow.mapSize.set(...L.shadow.mapSize); o.shadow.bias = L.shadow.bias; o.shadow.normalBias = L.shadow.normalBias; o.shadow.radius = L.shadow.radius; }
   }
-  #applyMaterials(doc, byUuid, report) {
+  #applyMaterials(doc, byUuid, report, resolved) {
     const claimed = new Map();
     const get = (mesh, slot) => Array.isArray(mesh.material) ? mesh.material[slot] : mesh.material;
     const put = (mesh, slot, m) => { if (Array.isArray(mesh.material)) { const a = mesh.material.slice(); a[slot] = m; mesh.material = a; } else mesh.material = m; };
     for (const rec of doc.materials) {
+      if (rec.shader) {
+        const fE = resolved.get(rec.shader.fragmentAssetId), vE = rec.shader.vertexAssetId ? resolved.get(rec.shader.vertexAssetId) : null;
+        const sl = (rec.slots || []).map(s => ({ mesh: byUuid.get(s.entity), slot: s.slot })).filter(s => s.mesh?.isMesh);
+        if (fE && sl.length) { const m = this.shaders.createMaterial({ vertexId: vE?.id ?? null, fragmentId: fE.id, uniforms: rec.shader.uniforms }); m.uuid = rec.uuid; m.name = rec.name; for (const s of sl) put(s.mesh, s.slot, m); }
+        continue;
+      }
       const slots = (rec.slots || []).map(s => ({ mesh: byUuid.get(s.entity), slot: s.slot })).filter(s => s.mesh?.isMesh && get(s.mesh, s.slot));
       if (!slots.length) continue;
       let mat = get(slots[0].mesh, slots[0].slot);
@@ -218,7 +233,16 @@ export class SerializationManager {
       for (const s of slots) put(s.mesh, s.slot, mat);                                          // Shared material: one object for every slot
       if (mat.type !== rec.type) report.warnings.push(`Material "${rec.name || rec.uuid}" is ${mat.type} in the model but ${rec.type} in the file; values applied where supported`);
       mat.uuid = rec.uuid; this.materials.restoreDescription(mat, rec);
-      for (const tx of rec.textures || []) { const t = mat[tx.slot]; if (t) { t.uuid = tx.uuid; if (tx.sourceUuid && t.source) t.source.uuid = tx.sourceUuid; } }   // texture identity survives a reload
+      for (const tx of rec.textures || []) {
+        const uvp = { channel: tx.channel, repeat: tx.repeat, offset: tx.offset, rotation: tx.rotation, flipY: tx.flipY, sourceUuid: tx.sourceUuid };
+        if (tx.assetId) {                                                                          // user texture: rebuilt from its asset
+          const a = resolved.get(tx.assetId);
+          if (a) { const t = this.textures.create(a.id, tx.slot, uvp); t.uuid = tx.uuid; mat[tx.slot] = t; mat.needsUpdate = true; }
+          continue;
+        }
+        const t = mat[tx.slot];                                                                    // GLB texture: keep identity and UV edits
+        if (t) { t.uuid = tx.uuid; if (tx.sourceUuid && t.source) t.source.uuid = tx.sourceUuid; if (tx.channel !== undefined) t.channel = tx.channel; if (tx.repeat) t.repeat.fromArray(tx.repeat); if (tx.offset) t.offset.fromArray(tx.offset); if (tx.rotation !== undefined) t.rotation = tx.rotation; }
+      }
     }
   }
 }
