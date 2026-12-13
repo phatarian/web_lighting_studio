@@ -1,0 +1,14 @@
+{
+  "id": "phatarian.material.brushed-steel",
+  "type": "material",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Brushed steel",
+  "order": 10,
+  "model": "standard",
+  "params": {
+    "baseColor": "#b9bec4",
+    "roughness": 0.35,
+    "metallic": 1
+  }
+}

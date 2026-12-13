@@ -1,0 +1,28 @@
+{
+  "id": "phatarian.material.hologram",
+  "type": "material",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Hologram (shader)",
+  "description": "Material that is implemented by a surface shader reference.",
+  "order": 70,
+  "shader": "phatarian.shader.fresnel-glow",
+  "uniforms": {
+    "uColor": {
+      "type": "vec3",
+      "value": [
+        0.2,
+        1,
+        0.8
+      ]
+    },
+    "uPower": {
+      "type": "float",
+      "value": 2
+    },
+    "uIntensity": {
+      "type": "float",
+      "value": 2
+    }
+  }
+}

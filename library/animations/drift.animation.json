@@ -1,0 +1,59 @@
+{
+  "id": "phatarian.animation.drift",
+  "type": "animation",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Drift",
+  "description": "Slow, smooth noise drift.",
+  "order": 100,
+  "params": {
+    "amplitude": {
+      "type": "number",
+      "label": "Amp",
+      "default": 0.15,
+      "min": 0,
+      "max": 5,
+      "step": 0.01
+    },
+    "speed": {
+      "type": "number",
+      "label": "Hz",
+      "default": 0.3,
+      "min": 0,
+      "max": 10,
+      "step": 0.05
+    }
+  },
+  "tracks": [
+    {
+      "behavior": "translate",
+      "axis": "x",
+      "amount": "$amplitude",
+      "signal": {
+        "type": "noise",
+        "frequency": "$speed",
+        "seed": 11
+      }
+    },
+    {
+      "behavior": "translate",
+      "axis": "y",
+      "amount": "$amplitude",
+      "signal": {
+        "type": "noise",
+        "frequency": "$speed",
+        "seed": 12
+      }
+    },
+    {
+      "behavior": "translate",
+      "axis": "z",
+      "amount": "$amplitude",
+      "signal": {
+        "type": "noise",
+        "frequency": "$speed",
+        "seed": 13
+      }
+    }
+  ]
+}

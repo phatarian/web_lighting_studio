@@ -1,0 +1,48 @@
+{
+  "id": "phatarian.effect.rain",
+  "type": "effect",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Rain",
+  "order": 40,
+  "aliases": [
+    "rain"
+  ],
+  "tags": [
+    "particles"
+  ],
+  "behavior": "particles",
+  "position": [
+    0,
+    5,
+    0
+  ],
+  "params": {
+    "maxParticles": 1500,
+    "rate": 600,
+    "lifetimeMin": 0.8,
+    "lifetimeMax": 1.1,
+    "speedMin": 9,
+    "speedMax": 12,
+    "direction": [
+      0,
+      -1,
+      0
+    ],
+    "spread": 2,
+    "shape": "box",
+    "shapeSize": [
+      8,
+      0,
+      8
+    ],
+    "sizeStart": 0.05,
+    "sizeEnd": 0.05,
+    "colorStart": "#a8c8ff",
+    "colorEnd": "#a8c8ff",
+    "alphaStart": 0.7,
+    "alphaEnd": 0.7,
+    "floor": "kill",
+    "floorY": -5.9
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "phatarian.effect.glow-ring",
+  "type": "effect",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Glow ring",
+  "description": "A neon ring built from a material resource and spun by an animation resource.",
+  "order": 100,
+  "tags": [
+    "material"
+  ],
+  "behavior": "mesh",
+  "position": [
+    0,
+    0.15,
+    0
+  ],
+  "material": "phatarian.material.neon-emissive",
+  "animations": [
+    "phatarian.animation.spin"
+  ],
+  "params": {
+    "shape": "ring",
+    "size": 1.1,
+    "segments": 96
+  }
+}

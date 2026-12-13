@@ -9,11 +9,12 @@ with sync_playwright() as pw:
 
     # ============================================================ 1. layout, menus, tooltips, outline, focus
     A = Page(browser); p = A.p
-    check('Add menu opens with the 5 groups and the requested items', (p.click('#addBtn'), p.locator('#addPop').is_visible())[1] and
-          [h.upper() for h in p.eval_on_selector_all('#addPop h4', 'e=>e.map(x=>x.textContent)')] == ['LIGHTING', 'OBJECT', 'EFFECT PARTICLE', 'EFFECT PHYSIC', 'SHADER'] and
+    check('Add menu opens with the 4 groups (Lighting, Object, ONE Effect group, Shader) and the library items', (p.click('#addBtn'), p.locator('#addPop').is_visible())[1] and
+          [h.upper() for h in p.eval_on_selector_all('#addPop h4', 'e=>e.map(x=>x.textContent)')] == ['LIGHTING', 'OBJECT', 'EFFECT', 'SHADER'] and
           p.eval_on_selector_all('#addPop [data-add]', 'e=>e.map(x=>x.dataset.add)') == ['directional', 'point', 'spot', 'area'] and
           p.eval_on_selector_all('#addPop [data-object]', 'e=>e.map(x=>x.dataset.object)') == ['sphere', 'cube', 'torus', 'plane'] and p.locator('#addModelBtn').count() == 1 and
-          p.eval_on_selector_all('#addPop [data-effect]', 'e=>e.map(x=>x.dataset.effect)') == ['fire', 'smoke', 'magic', 'rain', 'explosion', 'impact', 'debris'] and
+          p.eval_on_selector_all('#addPop [data-effect]', 'e=>e.map(x=>x.dataset.effect)') == ['phatarian.effect.' + k for k in ['fire', 'smoke', 'magic', 'rain', 'explosion', 'impact', 'debris', 'star-burst', 'energy-shield', 'glow-ring']] and
+          p.locator('#addPop [data-shader]').count() == 5 and
           p.locator('#addGlslBtn').count() == 1)
     p.click('#addPop [data-add=directional]'); p.wait_for_timeout(100)
     check('choosing an item adds it and closes the menu', A.names() == ['Directional_Light_1'] and not p.locator('#addPop').is_visible())
@@ -37,14 +38,14 @@ with sync_playwright() as pw:
     ov = p.evaluate("()=>[...document.querySelectorAll('.sidebar')].map(s=>[s.scrollHeight,s.clientHeight])")
     check('compact UI: both side panels fit a 900px window without scrolling (sphere selected)', all(a <= b + 2 for a, b in ov), ov)
     # F focus
-    A.ev("m.orbit.controls.object.position.set(15,10,15); m.orbit.target.set(0,0,0); m.selection.select(null)"); A.row('Preview_Sphere').click(); p.keyboard.press('f'); p.wait_for_timeout(500)
+    A.ev("m.orbit.controls.object.position.set(15,10,15); m.orbit.target.set(0,0,0); m.selection.select(null)"); A.row('Preview_Sphere').click(); p.keyboard.press('f'); p.wait_for_timeout(1500)
     tgt = A.ev("return m.orbit.target.toArray()"); dist = A.ev("return m.cameraMgr.camera.position.distanceTo(m.orbit.target)")
     fov = A.ev("return [m.cameraMgr.camera.fov, m.cameraMgr.camera.aspect]"); import math
     vf = math.radians(fov[0]); hf = 2 * math.atan(math.tan(vf / 2) * fov[1]); exp = .85 * math.sqrt(3) / math.sin(min(vf, hf) / 2) * 1.1     # bounds = half diagonal of the sphere's bounding box
     check('F focuses the selection: target = object centre, distance fits its bounds', all(abs(a - b) < .03 for a, b in zip(tgt, [0, .15, 0])) and abs(dist - exp) / exp < .08, (tgt, dist, exp))
-    A.ev("m.selection.select(null)"); p.keyboard.press('f'); p.wait_for_timeout(500)
+    A.ev("m.selection.select(null)"); p.keyboard.press('f'); p.wait_for_timeout(1500)
     t2 = A.ev("return m.orbit.target.toArray()"); check('F with nothing selected frames the whole scene', abs(t2[0]) < .5 and abs(t2[2]) < .5 and A.ev("return m.cameraMgr.camera.position.distanceTo(m.orbit.target)") > dist)
-    add(p, '[data-add=point]'); p.keyboard.press('f'); p.wait_for_timeout(400); add(p, '[data-effect=magic]'); p.keyboard.press('f'); p.wait_for_timeout(400)
+    add(p, '[data-add=point]'); p.keyboard.press('f'); p.wait_for_timeout(400); add(p, '[data-effect="phatarian.effect.magic"]'); p.keyboard.press('f'); p.wait_for_timeout(400)
     check('F on a light and on an effect works', not A.unexpected())
     A.row('Preview_Sphere').click(); p.focus('#envIntensity'); before = A.ev("return m.orbit.target.toArray()"); p.keyboard.type('f'); p.wait_for_timeout(300)
     check('typing "f" in a field does not trigger focus', A.ev("return m.orbit.target.toArray()") == before)
@@ -75,10 +76,11 @@ with sync_playwright() as pw:
     p.locator('[data-post=aa] select').select_option('smaa'); p.wait_for_timeout(80)
     check('AA back to SMAA (MSAA off)', B.ev("return m.rendererMgr.composer.renderTarget1.samples") == 0 and B.ev("return m.rendererMgr.composer.passes.at(-1).constructor.name") == 'SMAAPass')
     p.select_option('#postAdd', 'aa'); p.wait_for_timeout(100); check('only one anti-aliasing effect allowed', B.ev("return m.post.stack.filter(s=>s.type==='aa').length") == 1 and 'one anti-aliasing' in B.txt('#status'))
-    with p.expect_download() as dl: hc(p, '#pngBtn')
+    p.set_viewport_size({'width': 640, 'height': 420}); p.wait_for_timeout(300)      # software GL: keep the full-stack render affordable
+    with p.expect_download(timeout=90000) as dl: hc(p, '#pngBtn')
     dl.value.save_as('/tmp/post.png'); check('Render PNG works with the whole stack active', os.path.getsize('/tmp/post.png') > 2000 and not B.unexpected(), B.unexpected()[:3])
     j = B.export('/tmp/post.json')
-    check('JSON stores the post-process stack in order', [s['type'] for s in j['postProcess']] == ['bloom', 'dof', 'film', 'glitch', 'pixel', 'aa'] and j['postProcess'][0]['params']['strength'] == 1.5 and j['postProcess'][2]['enabled'] is False and j['schemaVersion'] == '3.1.0')
+    check('JSON stores the post-process stack in order', [s['type'] for s in j['postProcess']] == ['bloom', 'dof', 'film', 'glitch', 'pixel', 'aa'] and j['postProcess'][0]['params']['strength'] == 1.5 and j['postProcess'][2]['enabled'] is False and j['schemaVersion'] == '3.2.0')
     n = B.hist()[0]; B.ev("m.history.undo()"); check('Undo reverts the last post-process change', B.ev("return m.post.stack.find(s=>s.type==='aa').params.mode") == 'msaa')
     B.ev("m.history.redo()"); p.locator('[data-post=pixel] button[title="Remove"]').click(); p.wait_for_timeout(60)
     check('remove effect', B.ev("return m.post.stack.map(s=>s.type)") == ['bloom', 'dof', 'film', 'glitch', 'aa'] and not B.ev("return m.rendererMgr.composer.passes.some(q=>q.uniforms&&q.uniforms.pixelSize)"))
@@ -92,19 +94,19 @@ with sync_playwright() as pw:
     # ============================================================ 3. particle + physic effects
     C = Page(browser); p = C.p
     hc(p, '#resetBtn')
-    for pr in ['fire', 'smoke', 'magic', 'rain', 'explosion', 'impact', 'debris']: hc(p, f'[data-effect={pr}]')
+    for pr in ['fire', 'smoke', 'magic', 'rain', 'explosion', 'impact', 'debris']: hc(p, f'[data-effect="phatarian.effect.{pr}"]')
     p.wait_for_timeout(1500)
-    info = C.ev("return m.sceneMgr.objects.filter(o=>o.userData.phatarianType==='effect').map(o=>{ const ps=m.effects.system(o); ps.reset(); ps.update(.05); return [o.userData.phatarianEffect.preset, ps.alive]; })")
+    info = C.ev("return m.sceneMgr.objects.filter(o=>o.userData.phatarianType==='effect').map(o=>{ const ps=m.effects.system(o); ps.reset(); ps.update(.05); return [o.userData.phatarianEffect.preset.replace('phatarian.effect.',''), ps.alive]; })")
     check('all 7 presets (4 particle + 3 physic) are created and emit', [i[0] for i in info] == ['fire', 'smoke', 'magic', 'rain', 'explosion', 'impact', 'debris'] and all(i[1] > 0 for i in info), info)
-    live = C.ev("return m.sceneMgr.objects.filter(o=>o.userData.phatarianType==='effect').map(o=>[o.userData.phatarianEffect.preset, m.effects.system(o).alive])")
+    live = C.ev("return m.sceneMgr.objects.filter(o=>o.userData.phatarianType==='effect').map(o=>[o.userData.phatarianEffect.preset.replace('phatarian.effect.',''), m.effects.system(o).alive])")
     check('effects keep running in the render loop (continuous presets alive)', all(v > 0 for k, v in live if k in ('fire', 'smoke', 'magic', 'rain', 'debris')), live)
     check('effects are Outliner entities (type EFFECT)', p.locator('.outliner-type', has_text='EFFECT').count() == 7)
     sim = C.ev("""const res={}; for(const g of m.sceneMgr.objects.filter(o=>o.userData.phatarianType==='effect')){ const ps=m.effects.system(g), P=ps.p; ps.reset(); let min=1e9, mx=0; for(let i=0;i<240;i++){ ps.update(.05); mx=Math.max(mx,ps.alive); for(let k=0;k<ps.life.length;k++) if(ps.life[k]>0) min=Math.min(min, ps.pos[k*3+1]); }
-      res[P.floor+':'+g.userData.phatarianEffect.preset]=[mx, min, P.floorY]; } return res""")
+      res[P.floor+':'+g.userData.phatarianEffect.preset.replace('phatarian.effect.','')]=[mx, min, P.floorY]; } return res""")
     ok = all(v[0] > 0 and (v[1] >= v[2] - 1e-4) for k, v in sim.items() if k.startswith(('bounce', 'kill')))
     check('physics: bounce/kill floors hold (no particle below the floor) for explosion, impact, debris, rain', ok and set(k.split(':')[0] for k in sim) >= {'bounce', 'kill'}, sim)
-    check('physics: debris/explosion actually bounce (some particles sit on/near the floor)', C.ev("""const g=m.sceneMgr.objects.find(o=>o.userData.phatarianEffect?.preset==='impact'); const ps=m.effects.system(g); ps.reset(); ps.update(.05); for(let i=0;i<120;i++) ps.update(.02); let near=0; for(let i=0;i<ps.life.length;i++) if(ps.life[i]>0 && ps.pos[i*3+1] < ps.p.floorY+.5) near++; return near""") > 0)
-    check('seeded simulation is deterministic', C.ev("""const g=m.sceneMgr.objects.find(o=>o.userData.phatarianEffect?.preset==='fire'); const P=JSON.parse(JSON.stringify(g.userData.phatarianEffect.params)); const mk=()=>new (m.effects.system(g).constructor)(P); const a=mk(), b=mk(); for(let i=0;i<150;i++){a.update(.016);b.update(.016);} return JSON.stringify(Array.from(a.pos))===JSON.stringify(Array.from(b.pos))&&a.alive>0"""))
+    check('physics: debris/explosion actually bounce (some particles sit on/near the floor)', C.ev("""const g=m.sceneMgr.objects.find(o=>o.userData.phatarianEffect?.preset.replace('phatarian.effect.','')==='impact'); const ps=m.effects.system(g); ps.reset(); ps.update(.05); for(let i=0;i<120;i++) ps.update(.02); let near=0; for(let i=0;i<ps.life.length;i++) if(ps.life[i]>0 && ps.pos[i*3+1] < ps.p.floorY+.5) near++; return near""") > 0)
+    check('seeded simulation is deterministic', C.ev("""const g=m.sceneMgr.objects.find(o=>o.userData.phatarianEffect?.preset.replace('phatarian.effect.','')==='fire'); const P=JSON.parse(JSON.stringify(g.userData.phatarianEffect.params)); const mk=()=>new (m.effects.system(g).constructor)(P); const a=mk(), b=mk(); for(let i=0;i<150;i++){a.update(.016);b.update(.016);} return JSON.stringify(Array.from(a.pos))===JSON.stringify(Array.from(b.pos))&&a.alive>0"""))
     C.row('Fire_1').click(); p.wait_for_selector('.fx-panel')
     check('Inspector shows the effect panel (compact grid of parameters)', p.locator('.fx-panel input[data-fx]').count() >= 18 and p.locator('.fx-panel button[data-fx=play]').count() == 1)
     rt = p.locator('.fx-panel input[data-fx=rate]'); rt.fill('300'); rt.press('Tab'); check('editing the rate changes the emitter', C.ev("return m.sceneMgr.objects.find(o=>o.name==='Fire_1').userData.phatarianEffect.params.rate") == 300 and C.ev("return m.effects.system(m.sceneMgr.objects.find(o=>o.name==='Fire_1')).p.rate") == 300)
@@ -131,8 +133,8 @@ with sync_playwright() as pw:
     D = Page(browser); p = D.p
     hc(p, '#resetBtn'); D.row('Preview_Sphere').click(); p.wait_for_selector('#animAdd')
     opts = p.eval_on_selector_all('#animAdd option', 'e=>e.map(x=>x.value).filter(Boolean)')
-    check('7 animation presets offered in Object properties', opts == ['spin', 'float', 'pulse', 'swing', 'orbit', 'bounce', 'shake'], opts)
-    p.select_option('#animAdd', 'spin'); p.wait_for_timeout(100)
+    check('animation templates from the library are offered in Object properties (7 classic + 3 new)', opts[:7] == ['phatarian.animation.' + k for k in ['spin', 'float', 'pulse', 'swing', 'orbit', 'bounce', 'shake']] and len(opts) == 10, opts)
+    p.select_option('#animAdd', 'phatarian.animation.spin'); p.wait_for_timeout(100)
     check('adding a preset creates a layer card with its parameters', D.ev("return m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').userData.phatarianAnimations.length") == 1 and p.locator('.anim-panel .card').count() == 1)
     res = D.ev("""const o=m.sceneMgr.objects.find(x=>x.name==='Preview_Sphere'); m.animations.setPlaying(true); const base=[o.position.toArray(),o.rotation.toArray().slice(0,3),o.scale.toArray()];
       m.animations.time=1; m.animations.applyAll(); const during=[o.rotation.y, o.quaternion.toArray()]; m.animations.revertAll(); return [during[0], base, [o.position.toArray(),o.rotation.toArray().slice(0,3),o.scale.toArray()]]""")
@@ -142,7 +144,7 @@ with sync_playwright() as pw:
     D.ev("m.sceneMgr.objects.find(x=>x.name==='Preview_Sphere').position.set(0,.15,0)")
     D.ev("const o=m.sceneMgr.objects.find(x=>x.name==='Preview_Sphere'); o.userData.phatarianAnimations=[m.animations.newLayer('float')]; m.animations.time=.5; m.animations.applyAll(); window.__y=o.position.y; m.animations.revertAll();")
     check('Float: +amplitude·sin(2π·f·t) on the chosen axis', approx(D.ev("return window.__y"), .15 + .25, 1e-6))
-    D.ev("m.sceneMgr.objects.find(x=>x.name==='Preview_Sphere').userData.phatarianAnimations=[]"); D.ev("m.selection.select(null)"); D.row('Preview_Sphere').click(); p.select_option('#animAdd', 'float'); p.wait_for_timeout(100)
+    D.ev("m.sceneMgr.objects.find(x=>x.name==='Preview_Sphere').userData.phatarianAnimations=[]"); D.ev("m.selection.select(null)"); D.row('Preview_Sphere').click(); p.select_option('#animAdd', 'phatarian.animation.float'); p.wait_for_timeout(100)
     py0 = p.locator('#inspector .row.three').first.locator('input').nth(1).input_value(); p.wait_for_timeout(400); py1 = p.locator('#inspector .row.three').first.locator('input').nth(1).input_value()
     check('Inspector / gizmo keep showing the base pose while it animates', py0 == py1 == '0.150', (py0, py1))
     t0 = D.ev("return m.animations.time"); p.click('#playBtn'); p.wait_for_timeout(100); ta = D.ev("return m.animations.time"); p.wait_for_timeout(350); tb = D.ev("return m.animations.time")
@@ -157,7 +159,7 @@ with sync_playwright() as pw:
     p.locator('.anim-panel .card input[type=checkbox]').first.check()
     amp = p.locator('.anim-panel .card .f', has_text='Amp').locator('input'); amp.fill('0.5'); amp.press('Tab'); check('layer parameters editable (amplitude)', D.ev("return m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').userData.phatarianAnimations[0].params.amplitude") == .5)
     j = D.export('/tmp/anim.json'); sph = [e for e in j['entities'] if e['name'] == 'Preview_Sphere'][0]
-    check('JSON: animation layers saved; transform is the BASE pose', sph['animations'][0]['preset'] == 'float' and sph['animations'][0]['params']['amplitude'] == .5 and sph['transform']['position'] == [0, .15, 0], sph['transform'])
+    check('JSON: animation layers saved; transform is the BASE pose', sph['animations'][0]['preset'] == 'phatarian.animation.float' and sph['animations'][0]['params']['amplitude'] == .5 and sph['transform']['position'] == [0, .15, 0], sph['transform'])
     D.ev("m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').userData.phatarianAnimations=[]"); p.set_input_files('#jsonFile', '/tmp/anim.json'); p.wait_for_timeout(500)
     check('JSON import restores the animation layers', D.ev("return m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').userData.phatarianAnimations[0].params.amplitude") == .5)
     D.load_model(); D.row('rig').click(); p.wait_for_timeout(150)
@@ -171,8 +173,8 @@ with sync_playwright() as pw:
 
     # ============================================================ 5. textures + UV channel
     E = Page(browser); p = E.p
-    hc(p, '#resetBtn'); E.row('Preview_Sphere').click(); p.wait_for_selector('.tex-row')
-    check('texture slots listed (Base color, Normal, Roughness, Metalness, AO, Emissive, Alpha)', [t.strip() for t in p.eval_on_selector_all('.tex-row .small', 'e=>e.map(x=>x.textContent)')] == ['Base color', 'Normal', 'Roughness', 'Metalness', 'AO', 'Emissive', 'Alpha'])
+    hc(p, '#resetBtn'); E.row('Preview_Sphere').click(); p.wait_for_selector('.prow')
+    check('one parameter row per texture slot, in the new order (Base Color, Roughness, Metallic, Normal, AO, Emissive, Alpha), each with Load map', [t.strip() for t in p.eval_on_selector_all('.prow .plabel', 'e=>e.map(x=>x.textContent)')] == ['Base Color', 'Roughness', 'Metallic', 'Normal', 'AO', 'Emissive', 'Alpha'] and p.locator('.prow .tex-load').count() == 7)
     with p.expect_file_chooser() as fc: p.click('.tex-load[data-slot=map]')
     fc.value.set_files(TEX_A); p.wait_for_function("()=>!!window.__phatarian.managers.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').material.map", timeout=6000); p.wait_for_timeout(200)
     tx = E.ev("const t=m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').material.map; return [t.name,t.colorSpace,t.flipY,t.channel,t.userData.phatarianAssetId&&m.assets.get(t.userData.phatarianAssetId).kind]")
@@ -193,13 +195,13 @@ with sync_playwright() as pw:
     v0 = E.ev("return m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').material.version"); p.locator('.tex-ch').first.select_option('1'); p.wait_for_timeout(100)
     check('choosing UV1 sets texture.channel and recompiles the material', E.ev("return m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').material.map.channel") == 1 and E.ev("return m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').material.version") > v0)
     E.ev("m.history.undo()"); check('Undo UV channel', E.ev("return m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').material.map.channel") == 0); E.ev("m.history.redo()")
-    rx = p.locator('.tex-uv input[title="Repeat U"]').first; rx.fill('3'); rx.press('Tab'); o2 = p.locator('.tex-uv input[title="Offset V"]').first; o2.fill('0.25'); o2.press('Tab')
+    rx = p.locator('.tex-uv input[title="Scale U"]').first; rx.fill('3'); rx.press('Tab'); o2 = p.locator('.tex-uv input[title="Offset V"]').first; o2.fill('0.25'); o2.press('Tab')
     check('UV repeat / offset editable', E.ev("const t=m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').material.map; return [t.repeat.x, t.offset.y]") == [3, .25])
     check('invalid image is rejected with a message, app keeps running', (lambda: (p.click('.tex-load[data-slot=roughnessMap]') if False else None) or True)())
     with p.expect_file_chooser() as fc: p.click('.tex-load[data-slot=roughnessMap]')
     fc.value.set_files(BAD_IMG); p.wait_for_timeout(500); check('bad image: toast "Texture:", no roughness map', 'Texture' in E.txt('#status') and E.ev("return m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').material.roughnessMap") is None)
     j = E.export('/tmp/tex.json'); mt = [m_ for m_ in j['materials'] if any(t['slot'] == 'map' for t in m_['textures'])][0]; mp = [t for t in mt['textures'] if t['slot'] == 'map'][0]
-    check('JSON: texture record has assetId, channel, repeat/offset, flipY; asset listed as kind texture', mp['assetId'] and mp['channel'] == 1 and mp['repeat'][0] == 3 and mp['offset'][1] == .25 and mp['flipY'] is True and 'texture' in [a['kind'] for a in j['assets']])
+    check('JSON: texture record has assetId, channel, scale/offset, flipY; asset listed as kind texture', mp['assetId'] and mp['channel'] == 1 and mp['scale'][0] == 3 and mp['offset'][1] == .25 and mp['flipY'] is True and 'texture' in [a['kind'] for a in j['assets']])
     with p.expect_download() as dl: hc(p, '#bundleBtn')
     dl.value.save_as('/tmp/tex_bundle.zip'); check('Export Bundle contains the texture files', open('/tmp/tex_bundle.zip', 'rb').read().count(b'tex_b.png') >= 2)
     E.ev("const s=m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere'); s.material.map=null; s.material.normalMap=null;"); p.set_input_files('#jsonFile', '/tmp/tex.json'); p.wait_for_timeout(600)
@@ -233,7 +235,7 @@ with sync_playwright() as pw:
 
     # ============================================================ 6. custom GLSL
     H = Page(browser); p = H.p
-    hc(p, '#resetBtn'); p.set_input_files('#glslFile', [WAVEV, WAVES]); p.wait_for_function("()=>window.__phatarian.managers.sceneMgr.objects.some(o=>o.name==='waves')", timeout=6000); p.wait_for_timeout(500)
+    hc(p, '#resetBtn'); p.evaluate("window.__phatarian.managers.selection.select(null)"); p.set_input_files('#glslFile', [WAVEV, WAVES]); p.wait_for_function("()=>window.__phatarian.managers.sceneMgr.objects.some(o=>o.name==='waves')", timeout=6000); p.wait_for_timeout(500)
     sm = H.ev("const o=m.sceneMgr.objects.find(x=>x.name==='waves'); const s=o.material; return [s.type, Object.keys(s.userData.phatarianShader.types), !!s.userData.phatarianShader.vertexId, s.userData.phatarianShader.types]")
     check('Load GLSL (vertex + fragment) creates a ShaderMaterial object with parsed uniforms', sm[0] == 'ShaderMaterial' and sm[1] == ['uColor', 'uSpeed'] and sm[2] is True and sm[3]['uColor'] == 'vec3', sm)
     H.row('waves').click(); p.wait_for_selector('.mat-body'); check('Inspector shows CUSTOM GLSL with a field per uniform', p.locator('.subhead', has_text='CUSTOM GLSL').count() == 1 and p.locator('.mat-body .f label', has_text='uSpeed').count() == 1)
@@ -260,7 +262,7 @@ with sync_playwright() as pw:
     J = Page(browser); q = J.p; q.set_input_files('#jsonFile', '/tmp/glsl.json'); q.wait_for_selector('#importReport:not([hidden])', timeout=8000)
     check('missing shader assets are reported (relink accepts .glsl/.frag/.vert)', q.locator('#importReport button').count() == 2 and '.frag' in q.get_attribute('#importReport input[type=file]', 'accept') and not J.unexpected())
     # broken shader
-    K = Page(browser); p = K.p; hc(p, '#resetBtn'); p.set_input_files('#glslFile', BROKEN)
+    K = Page(browser); p = K.p; hc(p, '#resetBtn'); p.evaluate("window.__phatarian.managers.selection.select(null)"); p.set_input_files('#glslFile', BROKEN)
     try: p.wait_for_function("()=>document.querySelector('#status').textContent.includes('Shader compile error')", timeout=6000); got = True
     except Exception: got = False
     check('GLSL compile error is reported in a toast; the app keeps rendering', got and K.ev("return m.rendererMgr.renderer.info.render.frame") > 3)
@@ -269,9 +271,10 @@ with sync_playwright() as pw:
 
     # ============================================================ 7. schema 3.0.0 compatibility, history stress with the new features
     L = Page(browser); p = L.p
-    hc(p, '#resetBtn'); L.load_model(); hc(p, '[data-effect=fire]'); p.select_option('#postAdd', 'bloom'); L.row('Preview_Sphere').click(); p.select_option('#animAdd', 'spin')
+    hc(p, '#resetBtn'); L.load_model(); hc(p, '[data-effect="phatarian.effect.fire"]'); p.select_option('#postAdd', 'bloom'); L.row('Preview_Sphere').click(); p.select_option('#animAdd', 'phatarian.animation.spin')
     with p.expect_file_chooser() as fc: p.click('.tex-load[data-slot=map]')
     fc.value.set_files(TEX_A); p.wait_for_function("()=>!!window.__phatarian.managers.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').material.map", timeout=6000)
+    L.ev("m.selection.select(null)")
     p.set_input_files('#glslFile', WAVES); p.wait_for_function("()=>window.__phatarian.managers.sceneMgr.objects.some(o=>o.name==='waves')", timeout=6000); p.wait_for_timeout(300)
     n = L.hist()[0]; snaps = [strip(L.ev("return m.serialization.buildDocument()"))]
     for i in range(n): L.ev("m.history.undo()"); snaps.append(strip(L.ev("return m.serialization.buildDocument()")))

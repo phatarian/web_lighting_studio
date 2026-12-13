@@ -1,0 +1,17 @@
+{
+  "id": "phatarian.material.frosted-glass",
+  "type": "material",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Frosted glass",
+  "order": 50,
+  "model": "standard",
+  "params": {
+    "baseColor": "#d7e8f0",
+    "roughness": 0.55,
+    "metallic": 0,
+    "opacity": 0.35,
+    "transparent": true,
+    "doubleSided": true
+  }
+}

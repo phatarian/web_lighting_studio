@@ -1,0 +1,14 @@
+{
+  "id": "phatarian.material.gold",
+  "type": "material",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Polished gold",
+  "order": 20,
+  "model": "standard",
+  "params": {
+    "baseColor": "#e8b84a",
+    "roughness": 0.18,
+    "metallic": 1
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "phatarian.effect.energy-shield",
+  "type": "effect",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Energy shield",
+  "description": "A fresnel-glow sphere driven by a shader resource and pulsed by an animation resource.",
+  "order": 90,
+  "tags": [
+    "shader"
+  ],
+  "behavior": "mesh",
+  "position": [
+    0,
+    0.15,
+    0
+  ],
+  "shader": "phatarian.shader.fresnel-glow",
+  "animations": [
+    "phatarian.animation.pulse"
+  ],
+  "params": {
+    "shape": "sphere",
+    "size": 1.15,
+    "segments": 64,
+    "uniforms": {}
+  }
+}

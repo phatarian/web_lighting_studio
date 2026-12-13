@@ -1,0 +1,39 @@
+{
+  "id": "phatarian.animation.slide",
+  "type": "animation",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Slide (ping-pong)",
+  "description": "Offset that travels out and back: duration 2 s with ping-pong looping.",
+  "order": 80,
+  "params": {
+    "axis": {
+      "type": "axis",
+      "label": "Axis",
+      "default": "x"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Units/s",
+      "default": 1,
+      "min": -50,
+      "max": 50,
+      "step": 0.1
+    }
+  },
+  "tracks": [
+    {
+      "behavior": "translate",
+      "axis": "$axis",
+      "amount": 1,
+      "signal": {
+        "type": "linear",
+        "rate": "$speed"
+      }
+    }
+  ],
+  "timing": {
+    "duration": 2,
+    "loop": "pingpong"
+  }
+}

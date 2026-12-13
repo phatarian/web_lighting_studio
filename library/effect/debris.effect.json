@@ -1,0 +1,51 @@
+{
+  "id": "phatarian.effect.debris",
+  "type": "effect",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Falling debris",
+  "order": 70,
+  "aliases": [
+    "debris"
+  ],
+  "tags": [
+    "physics"
+  ],
+  "behavior": "particles",
+  "position": [
+    0,
+    3,
+    0
+  ],
+  "params": {
+    "maxParticles": 300,
+    "rate": 22,
+    "lifetimeMin": 3,
+    "lifetimeMax": 4,
+    "speedMin": 0,
+    "speedMax": 0.3,
+    "direction": [
+      0,
+      -1,
+      0
+    ],
+    "spread": 20,
+    "shape": "box",
+    "shapeSize": [
+      3,
+      0,
+      3
+    ],
+    "gravity": -9.8,
+    "sizeStart": 0.14,
+    "sizeEnd": 0.14,
+    "colorStart": "#7b6a5a",
+    "colorEnd": "#4a4038",
+    "alphaStart": 1,
+    "alphaEnd": 0.7,
+    "blending": "normal",
+    "floor": "bounce",
+    "floorY": -3.9,
+    "bounce": 0.35
+  }
+}

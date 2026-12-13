@@ -1,0 +1,14 @@
+{
+  "id": "phatarian.material.black-rubber",
+  "type": "material",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Black rubber",
+  "order": 30,
+  "model": "standard",
+  "params": {
+    "baseColor": "#161616",
+    "roughness": 0.92,
+    "metallic": 0
+  }
+}

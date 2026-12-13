@@ -1,0 +1,19 @@
+{
+  "id": "phatarian.material.neon-emissive",
+  "type": "material",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Neon emissive",
+  "order": 60,
+  "model": "standard",
+  "params": {
+    "baseColor": "#05060a",
+    "roughness": 0.4,
+    "metallic": 0,
+    "emissive": "#35f0ff",
+    "emissiveIntensity": 3.5,
+    "opacity": 0.9,
+    "transparent": true,
+    "doubleSided": true
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "phatarian.animation.spin",
+  "type": "animation",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Spin",
+  "description": "Rotates around an axis at a constant speed.",
+  "order": 10,
+  "aliases": [
+    "spin"
+  ],
+  "params": {
+    "axis": {
+      "type": "axis",
+      "label": "Axis",
+      "default": "y"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Deg/s",
+      "default": 90,
+      "min": -720,
+      "max": 720,
+      "step": 5
+    },
+    "phase": {
+      "type": "number",
+      "label": "Phase\u00b0",
+      "default": 0,
+      "min": -360,
+      "max": 360,
+      "step": 5
+    }
+  },
+  "tracks": [
+    {
+      "behavior": "rotate",
+      "axis": "$axis",
+      "amount": 1,
+      "signal": {
+        "type": "linear",
+        "rate": "$speed",
+        "phase": "$phase"
+      }
+    }
+  ]
+}

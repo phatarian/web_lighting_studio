@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "type": "animation",
+  "resources": [
+    {
+      "id": "phatarian.animation.bounce",
+      "type": "animation",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Bounce",
+      "order": 60,
+      "aliases": [
+        "bounce"
+      ],
+      "file": "bounce.animation.json",
+      "dependencies": [],
+      "hash": "473bdb16b9c4fb589f02f09621808aa7928de265ef686fd2c8c098eb3baaed9f"
+    },
+    {
+      "id": "phatarian.animation.drift",
+      "type": "animation",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Drift",
+      "order": 100,
+      "file": "drift.animation.json",
+      "dependencies": [],
+      "hash": "9142d24ae905cb868257fc2ac25f3c333947f60104db2175389b0121f18d676c"
+    },
+    {
+      "id": "phatarian.animation.float",
+      "type": "animation",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Float",
+      "order": 20,
+      "aliases": [
+        "float"
+      ],
+      "file": "float.animation.json",
+      "dependencies": [],
+      "hash": "ad12d0ab2a12ff6c5dc6e2a38ddc8577cc13af3dc8714b38b4e8efb665801633"
+    },
+    {
+      "id": "phatarian.animation.grow-in",
+      "type": "animation",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Grow in",
+      "order": 90,
+      "file": "grow-in.animation.json",
+      "dependencies": [],
+      "hash": "97d6da8eb69e9e8b9eea4caa5eb98ed62c42b3d207690437e1ba5af6ce59b118"
+    },
+    {
+      "id": "phatarian.animation.orbit",
+      "type": "animation",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Orbit",
+      "order": 50,
+      "aliases": [
+        "orbit"
+      ],
+      "file": "orbit.animation.json",
+      "dependencies": [],
+      "hash": "de60a48fa8656216affaf0d6e9a368a90c385d9f3aaae667b0c60ac7721041a1"
+    },
+    {
+      "id": "phatarian.animation.pulse",
+      "type": "animation",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Pulse",
+      "order": 30,
+      "aliases": [
+        "pulse"
+      ],
+      "file": "pulse.animation.json",
+      "dependencies": [],
+      "hash": "bbb3a4b446b4fc44ccceb36f60962fad2ec56ca9e87d6286976a012017ae1a8d"
+    },
+    {
+      "id": "phatarian.animation.shake",
+      "type": "animation",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Shake",
+      "order": 70,
+      "aliases": [
+        "shake"
+      ],
+      "file": "shake.animation.json",
+      "dependencies": [],
+      "hash": "5bb3a531703fe1121ec82c46e1f73394e6ec833071fcb3e2d7ba423844ef130a"
+    },
+    {
+      "id": "phatarian.animation.slide",
+      "type": "animation",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Slide (ping-pong)",
+      "order": 80,
+      "file": "slide.animation.json",
+      "dependencies": [],
+      "hash": "c6da687760086085c4b5d656fe4e284830bb7af3af3e800eccf71e396822ea3a"
+    },
+    {
+      "id": "phatarian.animation.spin",
+      "type": "animation",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Spin",
+      "order": 10,
+      "aliases": [
+        "spin"
+      ],
+      "file": "spin.animation.json",
+      "dependencies": [],
+      "hash": "314ba9b164cb8bb2606d8da22629a0bb6708e6b81f149ef2b586e638646e3a33"
+    },
+    {
+      "id": "phatarian.animation.swing",
+      "type": "animation",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Swing",
+      "order": 40,
+      "aliases": [
+        "swing"
+      ],
+      "file": "swing.animation.json",
+      "dependencies": [],
+      "hash": "807aa5c94f473e5dea4d19a4a45bce09f2c15265ae34e7a1b663452de802cb3a"
+    }
+  ]
+}

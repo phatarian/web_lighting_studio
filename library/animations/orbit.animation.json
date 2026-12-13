@@ -1,0 +1,67 @@
+{
+  "id": "phatarian.animation.orbit",
+  "type": "animation",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Orbit",
+  "description": "Circles around a pivot point.",
+  "order": 50,
+  "aliases": [
+    "orbit"
+  ],
+  "params": {
+    "axis": {
+      "type": "axis",
+      "label": "Axis",
+      "default": "y"
+    },
+    "speed": {
+      "type": "number",
+      "label": "Deg/s",
+      "default": 30,
+      "min": -720,
+      "max": 720,
+      "step": 5
+    },
+    "px": {
+      "type": "number",
+      "label": "Pivot X",
+      "default": 0,
+      "min": -100,
+      "max": 100,
+      "step": 0.1
+    },
+    "py": {
+      "type": "number",
+      "label": "Pivot Y",
+      "default": 0,
+      "min": -100,
+      "max": 100,
+      "step": 0.1
+    },
+    "pz": {
+      "type": "number",
+      "label": "Pivot Z",
+      "default": 0,
+      "min": -100,
+      "max": 100,
+      "step": 0.1
+    }
+  },
+  "tracks": [
+    {
+      "behavior": "orbit",
+      "axis": "$axis",
+      "pivot": [
+        "$px",
+        "$py",
+        "$pz"
+      ],
+      "amount": 1,
+      "signal": {
+        "type": "linear",
+        "rate": "$speed"
+      }
+    }
+  ]
+}

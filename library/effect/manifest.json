@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "type": "effect",
+  "resources": [
+    {
+      "id": "phatarian.effect.debris",
+      "type": "effect",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Falling debris",
+      "order": 70,
+      "aliases": [
+        "debris"
+      ],
+      "file": "debris.effect.json",
+      "behavior": "particles",
+      "dependencies": [],
+      "hash": "9230177c92e67f1dbf989850bbb101965e4c4a1eb1bc4e9ff51a8a7336c38f66"
+    },
+    {
+      "id": "phatarian.effect.energy-shield",
+      "type": "effect",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Energy shield",
+      "order": 90,
+      "file": "energy-shield.effect.json",
+      "behavior": "mesh",
+      "dependencies": [
+        "phatarian.animation.pulse",
+        "phatarian.shader.fresnel-glow"
+      ],
+      "hash": "cbb768aec9b2565f0b8f6b14cccb6bd95d28fcc552cf81c52e6cb49cf5ff282a"
+    },
+    {
+      "id": "phatarian.effect.explosion",
+      "type": "effect",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Explosion",
+      "order": 50,
+      "aliases": [
+        "explosion"
+      ],
+      "file": "explosion.effect.json",
+      "behavior": "particles",
+      "dependencies": [],
+      "hash": "f32a292b28f27940c4196b05bf3f4381865948c90c3de39f8149302ad8c79eb8"
+    },
+    {
+      "id": "phatarian.effect.fire",
+      "type": "effect",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Fire",
+      "order": 10,
+      "aliases": [
+        "fire"
+      ],
+      "file": "fire.effect.json",
+      "behavior": "particles",
+      "dependencies": [],
+      "hash": "04f91d57ac5cbcada932d789849e9d13a07ba86a608547be1ac8ecfd44aeb31c"
+    },
+    {
+      "id": "phatarian.effect.glow-ring",
+      "type": "effect",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Glow ring",
+      "order": 100,
+      "file": "glow-ring.effect.json",
+      "behavior": "mesh",
+      "dependencies": [
+        "phatarian.animation.spin",
+        "phatarian.material.neon-emissive"
+      ],
+      "hash": "299ab5667c0286a8ad568fbe56649649a0ce3cbe3e4efdcc7a587d253151ce5e"
+    },
+    {
+      "id": "phatarian.effect.impact",
+      "type": "effect",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Impact",
+      "order": 60,
+      "aliases": [
+        "impact"
+      ],
+      "file": "impact.effect.json",
+      "behavior": "particles",
+      "dependencies": [],
+      "hash": "c215f9c5495b376c094bd0bf8166ae3f50931e5681ad138ce1fce4ea43a0d249"
+    },
+    {
+      "id": "phatarian.effect.magic",
+      "type": "effect",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Magic",
+      "order": 30,
+      "aliases": [
+        "magic"
+      ],
+      "file": "magic.effect.json",
+      "behavior": "particles",
+      "dependencies": [],
+      "hash": "662835204258f2be41a980f24c692a37e8393d246ae9e405b662ba6806705b81"
+    },
+    {
+      "id": "phatarian.effect.rain",
+      "type": "effect",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Rain",
+      "order": 40,
+      "aliases": [
+        "rain"
+      ],
+      "file": "rain.effect.json",
+      "behavior": "particles",
+      "dependencies": [],
+      "hash": "584529f6b89e053a2acbab5d76f10543fd5b6543a87714fdee1ee1f914ee60eb"
+    },
+    {
+      "id": "phatarian.effect.smoke",
+      "type": "effect",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Smoke",
+      "order": 20,
+      "aliases": [
+        "smoke"
+      ],
+      "file": "smoke.effect.json",
+      "behavior": "particles",
+      "dependencies": [],
+      "hash": "5bb85ffc6c06fffa41596eb058279bb606bdb7f47d2dec731f62a8d5d7ef56c9"
+    },
+    {
+      "id": "phatarian.effect.star-burst",
+      "type": "effect",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Star burst",
+      "order": 80,
+      "file": "star-burst.effect.json",
+      "behavior": "particles",
+      "dependencies": [
+        "phatarian.animation.spin",
+        "phatarian.shader.particle-star"
+      ],
+      "hash": "9a42780c41babb0dd983eef3d781a6866e943df01df8fa0ea8a50d722ce1f296"
+    }
+  ]
+}

@@ -69,10 +69,17 @@ with sync_playwright() as pw:
     check('Delete imported model removes it', B.ev("return m.sceneMgr.roots.length===0"))
     B.ev("m.history.undo()"); check('Undo delete restores the model with its full hierarchy', B.ev("return m.sceneMgr.roots.length===1&&m.sceneMgr.roots[0].getObjectByName('MeshC')!==undefined"))
 
-    # ============================================================ 3. Material Multiplier, Shared/Unique
+    # ============================================================ 3. Per-parameter multiplier (slider appears once a map is loaded), Shared/Unique
+    def load_map(Pg, slot, path=None):
+        with Pg.p.expect_file_chooser() as fc: Pg.p.click(f'.tex-load[data-slot={slot}]')
+        fc.value.set_files(path or TEX_A); Pg.p.wait_for_selector(f'.tex-uv[data-slot={slot}]'); Pg.p.wait_for_timeout(150)
     B.row('rig').click(); p.wait_for_selector('.mat-panel')
     check('material panel lists 3 slots', p.locator('.mat-slot option').count() == 3)
     base = B.ev("const mat=m.sceneMgr.roots[0].getObjectByName('MeshA').material; return [mat.roughness,mat.metalness,mat.normalScale.toArray()]")
+    check('no separate Material Multiplier area any more', p.locator('.mult-box').count() == 0 and p.get_by_text('MATERIAL MULTIPLIER').count() == 0)
+    check('no map yet: roughness shows a value input, no slider', p.locator('.prow[data-param=roughness] input[data-p=roughness]').count() == 1 and p.locator('input[type=range][data-mult=roughness]').count() == 0)
+    load_map(B, 'roughnessMap'); load_map(B, 'metalnessMap')
+    check('map loaded: the value input is replaced by the multiplier slider', p.locator('.prow[data-param=roughness] input[data-p=roughness]').count() == 0 and p.locator('input[type=range][data-mult=roughness]').count() == 1)
     B.setnum('input[type=number][data-mult=roughness]', 1.4); B.setnum('input[type=number][data-mult=metallic]', 0.7)
     vals = B.ev("const r=m.sceneMgr.roots[0]; const a=r.getObjectByName('MeshA').material,b=r.getObjectByName('MeshB').material; return [a.roughness,a.metalness,b.roughness,b.metalness]")
     check('Roughness multiplier: 0.5 x 1.4 = 0.7', approx(vals[0], .7), vals); check('Metallic multiplier: 0.8 x 0.7 = 0.56', approx(vals[1], .56), vals)
@@ -84,12 +91,12 @@ with sync_playwright() as pw:
     B.setnum('input[type=number][data-mult=normal]', 1.2)
     ns = B.ev("return m.sceneMgr.roots[0].getObjectByName('MeshC').material.normalScale.toArray()")
     check('Normal multiplier on glTF base [1,-1]: x1.2 = [1.2,-1.2] (X and Y components both preserved)', approx(ns[0], 1.2) and approx(ns[1], -1.2), ns)
-    B.p.locator('.mat-body .field', has_text='Normal scale X').locator('input').fill('2'); B.p.locator('.mat-body .field', has_text='Normal scale X').locator('input').press('Tab'); p.wait_for_timeout(100)
+    B.ev("const mat=m.sceneMgr.roots[0].getObjectByName('MeshC').material; m.materials.edit('t', mat, ()=>m.materials.setBase(mat,'normalScaleX',2))"); p.wait_for_timeout(100)
     ns = B.ev("return m.sceneMgr.roots[0].getObjectByName('MeshC').material.normalScale.toArray()")
     check('Normal scale keeps X and Y independent (base [2,-1] x 1.2 = [2.4,-1.2])', approx(ns[0], 2.4) and approx(ns[1], -1.2), ns)
-    check('Normal map present: no "no effect" hint; texture rows listed', p.locator('.mult-box .tip[data-tip*="no normal map"]').count() == 0 and p.locator('.tex-row .tname', has_text='texture').count() >= 1)
+    check('Normal map present: its row has a slider and the map settings are listed', p.locator('.prow[data-param=normal] input[type=range]').count() == 1 and p.locator('.tex-uv[data-slot=normalMap]').count() == 1)
     B.select_slot('MeshA'); p.wait_for_timeout(100)
-    check('No normal map on MeshA: tooltip says Normal multiplier has no effect', p.locator('.mult-box .tip[data-tip*="no normal map"]').count() == 1)
+    check('No normal map on MeshA: the row says the value has no visual effect yet', 'No visual effect' in (p.get_attribute('.prow[data-param=normal]', 'title') or ''))
     # invalid input
     before = B.ev("return m.materials.entry(m.sceneMgr.roots[0].getObjectByName('MeshA').material).multipliers.roughness")
     B.setnum('input[type=number][data-mult=roughness]', -1); p.wait_for_timeout(100)
@@ -103,13 +110,13 @@ with sync_playwright() as pw:
     B.ev("m.history.undo()"); check('Undo material: exact previous state', approx(B.ev("return m.sceneMgr.roots[0].getObjectByName('MeshA').material.roughness"), .7))
     B.ev("m.history.redo()"); check('Redo material reapplies', approx(B.ev("return m.sceneMgr.roots[0].getObjectByName('MeshA').material.roughness"), .9))
     B.ev("m.history.undo()")
-    p.locator('.mult-reset').nth(0).click(); p.wait_for_timeout(100)
+    p.locator('.prow[data-param=roughness] .mult-reset').click(); p.wait_for_timeout(100)
     mv = B.ev("const e=m.materials.entry(m.sceneMgr.roots[0].getObjectByName('MeshA').material); return [e.multipliers.roughness, e.multipliers.metallic, m.sceneMgr.roots[0].getObjectByName('MeshA').material.roughness]")
     check('Reset roughness multiplier -> 1.00, value back to base', mv[0] == 1 and approx(mv[2], .5) and approx(mv[1], .7), mv)
-    p.get_by_text('Reset All', exact=True).click(); p.wait_for_timeout(100)
+    p.locator('.prow[data-param=metallic] .mult-reset').click(); p.wait_for_timeout(100)
     mv = B.ev("const e=m.materials.entry(m.sceneMgr.roots[0].getObjectByName('MeshA').material); const a=m.sceneMgr.roots[0].getObjectByName('MeshA').material; return [e.multipliers.roughness,e.multipliers.metallic,e.multipliers.normal,a.roughness,a.metalness]")
-    check('Reset All -> all 1.00 and base values', mv[:3] == [1, 1, 1] and approx(mv[3], .5) and approx(mv[4], .8), mv)
-    B.ev("m.history.undo()"); check('Undo of Reset All restores multipliers', approx(B.ev("return m.materials.entry(m.sceneMgr.roots[0].getObjectByName('MeshA').material).multipliers.metallic"), .7))
+    check('Reset metallic too -> all multipliers 1.00, base values back', mv[:3] == [1, 1, 1] and approx(mv[3], .5) and approx(mv[4], .8), mv)
+    B.ev("m.history.undo()"); check('Undo of the second reset restores the metallic multiplier', approx(B.ev("return m.materials.entry(m.sceneMgr.roots[0].getObjectByName('MeshA').material).multipliers.metallic"), .7))
     # unique material
     matA = B.ev("return m.sceneMgr.roots[0].getObjectByName('MeshA').material.uuid"); tex = B.ev("return m.sceneMgr.roots[0].getObjectByName('MeshC').material.normalMap.uuid")
     B.select_slot('MeshB'); p.get_by_text('Make Unique', exact=False).click(); p.wait_for_timeout(150)
@@ -131,12 +138,12 @@ with sync_playwright() as pw:
     # create a MeshBasicMaterial through the loader module registered by three (dynamic import keeps the page unchanged)
     C.p.evaluate("""async()=>{const T=await import('three'); const m=window.__phatarian.managers; const s=m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere'); s.material=new T.MeshBasicMaterial({color:0xff0000}); m.bus.emit('material:assigned', s); m.selection.select(null); m.selection.select(s);}""")
     p.wait_for_timeout(200)
-    check('MeshBasicMaterial: multipliers disabled with explanation, no sliders', p.locator('.mult-box .note', has_text='Not available for MeshBasicMaterial').count() == 1 and p.locator('input[type=range]').count() == 0)
+    check('MeshBasicMaterial: PBR parameters disabled with explanation, no sliders', p.locator('.mat-body .note', has_text='Not available for MeshBasicMaterial').count() == 1 and p.locator('input[type=range]').count() == 0 and p.locator('.prow[data-param=roughness]').count() == 0)
     C.p.evaluate("""async()=>{const T=await import('three'); const m=window.__phatarian.managers; const s=m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere'); s.material=new T.MeshStandardMaterial({color:0x888888}); m.selection.select(null); m.selection.select(s);}""")
     p.wait_for_timeout(100)
-    C.setnum('input[type=number][data-mult=normal]', 1.2); nsp = C.ev("return m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').material.normalScale.toArray()")
+    load_map(C, 'normalMap'); C.setnum('input[type=number][data-mult=normal]', 1.2); nsp = C.ev("return m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere').material.normalScale.toArray()")
     check('Normal multiplier on base [1,1] x 1.2 = [1.2,1.2] (spec example)', approx(nsp[0], 1.2) and approx(nsp[1], 1.2), nsp)
-    check('MeshStandardMaterial: clearcoat hint (needs Physical), sphere has no normal-map hint', p.locator('.tip[data-tip^="Clearcoat needs"]').count() == 1 and p.locator('.mult-box .tip[data-tip*="no normal map"]').count() == 1)
+    check('MeshStandardMaterial: clearcoat hint (needs Physical), sphere has no normal-map hint', p.locator('.tip[data-tip^="Clearcoat needs"]').count() == 1 and p.locator('.prow[data-param=normal] input[type=range]').count() == 1)
 
     # ============================================================ 5. transform gizmo: real drag, live inspector, one history command, undo exact
     D = Page(browser); p = D.p
@@ -221,13 +228,13 @@ with sync_playwright() as pw:
     G = Page(browser); p = G.p
     hc(p, '#resetBtn'); G.load_model(); p.set_input_files('#hdriFile', HDR_A); p.wait_for_function("()=>window.__phatarian.managers.environment.assetId", timeout=8000)
     G.ev("m.objects.addLight('spot'); m.objects.addLight('area'); m.objects.addLight('directional'); m.objects.addLight('point');")
-    G.row('rig').click(); p.wait_for_selector('.mat-panel'); G.setnum('input[type=number][data-mult=roughness]', 1.4); G.setnum('input[type=number][data-mult=metallic]', 0.7)
+    G.row('rig').click(); p.wait_for_selector('.mat-panel'); G.ev("const a=m.sceneMgr.roots.find(o=>o.userData.phatarianAssetId).getObjectByName('MeshA').material; m.materials.edit('mult', a, ()=>{m.materials.setMultiplier(a,'roughness',1.4); m.materials.setMultiplier(a,'metallic',0.7)})")
     G.select_slot('MeshB'); p.get_by_text('Make Unique', exact=False).click(); p.wait_for_timeout(100)
     G.ev("const r=m.sceneMgr.roots.find(o=>o.userData.phatarianAssetId); r.userData.custom={zero:0,flag:false,length:5,strength:2.5,text:'x',nested:{a:[1,2]}}; r.userData.fn=()=>1; const cyc={}; cyc.self=cyc; r.userData.cyc=cyc; r.userData.rt=new Date();")
     G.ev("m.objects.add('torus','Knot'); const k=m.sceneMgr.objects.find(o=>o.name==='Knot'); k.position.set(1,2,3); k.userData.phatarianLocked=true;")
     doc = G.export('/tmp/g1.json')
     md = doc['metadata']; keys_ok = all(k in doc for k in ['schema', 'schemaVersion', 'metadata', 'assets', 'environment', 'renderer', 'camera', 'materials', 'entities', 'postProcess'])
-    check('JSON v3: complete top-level schema', keys_ok and doc['schemaVersion'] == '3.1.0' and md['application']['name'] and md['engine']['version'] == '0.170.0' and md['renderer']['type'] == 'WebGLRenderer' and md['colorManagement']['outputColorSpace'] and md['coordinateSystem']['up'] == '+Y' and md['units']['length'] == 'meter' and md['exportedAt'], md)
+    check('JSON v3: complete top-level schema', keys_ok and doc['schemaVersion'] == '3.2.0' and md['application']['name'] and md['engine']['version'] == '0.170.0' and md['renderer']['type'] == 'WebGLRenderer' and md['colorManagement']['outputColorSpace'] and md['coordinateSystem']['up'] == '+Y' and md['units']['length'] == 'meter' and md['exportedAt'], md)
     ents = {e['uuid']: e for e in doc['entities']}
     model = [e for e in doc['entities'] if e['kind'] == 'model'][0]
     check('JSON v3: entities carry uuid/parent/children/transform/visibility/asset refs', all(k in model for k in ['uuid', 'name', 'type', 'parent', 'children', 'transform', 'visible', 'userData', 'asset', 'shadow']) and model['asset']['assetId'] in [a['id'] for a in doc['assets']] and all(c in ents for c in model['children']))
@@ -293,7 +300,7 @@ with sync_playwright() as pw:
                       {"name": "Old_Model", "kind": "external", "objectType": "Group", "geometry": None, "position": [0, 0, 0], "rotation": [0, 0, 0], "scale": [1, 1, 1], "visible": True, "material": None, "userData": {}}]}
     json.dump(v2, open('/tmp/v2.json', 'w')); p.set_input_files('#jsonFile', '/tmp/v2.json'); p.wait_for_selector('#importReport:not([hidden])', timeout=8000); p.wait_for_timeout(300)
     rep = p.locator('#importReport').inner_text()
-    check('Migration 2.0.0 -> 3.1.0: lights/primitives/materials/settings imported', J.names().count('Old_Sphere') == 1 and J.names().count('Old_Spot') == 1 and approx(J.ev("return m.sceneMgr.objects.find(o=>o.name==='Old_Sphere').material.roughness"), .9) and p.input_value('#toneMapping') == 'reinhard' and p.input_value('#cameraFov') == '50')
+    check('Migration 2.0.0 -> 3.2.0: lights/primitives/materials/settings imported', J.names().count('Old_Sphere') == 1 and J.names().count('Old_Spot') == 1 and approx(J.ev("return m.sceneMgr.objects.find(o=>o.name==='Old_Sphere').material.roughness"), .9) and p.input_value('#toneMapping') == 'reinhard' and p.input_value('#cameraFov') == '50')
     check('Migration: models without asset refs reported as unsupported; legacy HDRI offered for relink', 'Old_Model' in rep and 'old_sky.hdr' in rep and 'Unsupported' in rep, rep)
     p.set_input_files('#jsonFile', {'name': 'bad.json', 'mimeType': 'application/json', 'buffer': b'{"x":1}'}); p.wait_for_timeout(200)
     check('Invalid JSON rejected with a message', 'Import failed' in J.txt('#status'))
@@ -319,7 +326,7 @@ with sync_playwright() as pw:
     # ============================================================ 11. repeated Undo/Redo stress: no lost assets, no broken references
     K = Page(browser); p = K.p
     hc(p, '#resetBtn'); K.load_model(); p.set_input_files('#hdriFile', HDR_A); p.wait_for_function("()=>window.__phatarian.managers.environment.assetId", timeout=8000)
-    K.row('rig').click(); p.wait_for_selector('.mat-panel'); K.setnum('input[type=number][data-mult=roughness]', 1.3)
+    K.row('rig').click(); p.wait_for_selector('.mat-panel'); K.ev("const a=m.sceneMgr.roots.find(o=>o.userData.phatarianAssetId).getObjectByName('MeshA').material; m.materials.edit('mult', a, ()=>m.materials.setMultiplier(a,'roughness',1.3))")
     K.select_slot('MeshB'); p.get_by_text('Make Unique', exact=False).click(); p.wait_for_timeout(100)
     K.ev("m.objects.addLight('spot'); m.objects.add('cube'); const s=m.sceneMgr.objects.find(o=>o.name==='Preview_Sphere'); s.position.set(1,1,1); m.objects.duplicate(m.sceneMgr.roots.find(o=>o.userData.phatarianAssetId)); m.objects.remove(m.sceneMgr.objects.find(o=>o.name==='cube_1'));")
     p.wait_for_timeout(200)

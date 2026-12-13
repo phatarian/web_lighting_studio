@@ -1,0 +1,44 @@
+{
+  "id": "phatarian.effect.star-burst",
+  "type": "effect",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Star burst",
+  "description": "Sparkling star sprites; references a particle shader and a spin animation by id.",
+  "order": 80,
+  "tags": [
+    "particles",
+    "shader"
+  ],
+  "behavior": "particles",
+  "position": [
+    0,
+    0,
+    0
+  ],
+  "shader": "phatarian.shader.particle-star",
+  "animations": [
+    "phatarian.animation.spin"
+  ],
+  "params": {
+    "maxParticles": 300,
+    "rate": 45,
+    "lifetimeMin": 1.2,
+    "lifetimeMax": 2.2,
+    "speedMin": 0.4,
+    "speedMax": 1.4,
+    "spread": 180,
+    "shape": "sphere",
+    "shapeSize": [
+      0.15,
+      0,
+      0
+    ],
+    "gravity": -0.2,
+    "drag": 0.4,
+    "sizeStart": 0.35,
+    "sizeEnd": 0.05,
+    "colorStart": "#fff1a8",
+    "colorEnd": "#ff6fb0"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "type": "material",
+  "resources": [
+    {
+      "id": "phatarian.material.black-rubber",
+      "type": "material",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Black rubber",
+      "order": 30,
+      "file": "black-rubber.material.json",
+      "dependencies": [],
+      "hash": "89720896deebf45e6172a69b71945ec1db0af3f958831504a8c5ab005d5e9b0e"
+    },
+    {
+      "id": "phatarian.material.brushed-steel",
+      "type": "material",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Brushed steel",
+      "order": 10,
+      "file": "brushed-steel.material.json",
+      "dependencies": [],
+      "hash": "c829544ca64d6e959d331251359cc9ebfbb49d5ab1d8f9f265b2622f9747a328"
+    },
+    {
+      "id": "phatarian.material.ceramic",
+      "type": "material",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Glossy ceramic",
+      "order": 40,
+      "file": "ceramic.material.json",
+      "dependencies": [],
+      "hash": "e86271e69280fe50562adeef56566d57fe71a4cd09bda65f30c5a85721f0120c"
+    },
+    {
+      "id": "phatarian.material.frosted-glass",
+      "type": "material",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Frosted glass",
+      "order": 50,
+      "file": "frosted-glass.material.json",
+      "dependencies": [],
+      "hash": "8de133def9fc1c2e9435d9d36b8027aa4f64d5495e77ab02662f4dcd0c65c04e"
+    },
+    {
+      "id": "phatarian.material.gold",
+      "type": "material",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Polished gold",
+      "order": 20,
+      "file": "gold.material.json",
+      "dependencies": [],
+      "hash": "aad8a28e53b993d61f93186952fe515af6796cbd96cadd53f37a22333ef96e5a"
+    },
+    {
+      "id": "phatarian.material.hologram",
+      "type": "material",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Hologram (shader)",
+      "order": 70,
+      "file": "hologram.material.json",
+      "dependencies": [
+        "phatarian.shader.fresnel-glow"
+      ],
+      "hash": "281926f4caddf598c026f2ca95e432c001655913eaae6e2a53ba5dd0a330d9b1"
+    },
+    {
+      "id": "phatarian.material.neon-emissive",
+      "type": "material",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Neon emissive",
+      "order": 60,
+      "file": "neon-emissive.material.json",
+      "dependencies": [],
+      "hash": "6d1b147064f0682a9ed8c9702c8a10e6d43c1d8f5ed2f3eb2e4b80f8af7074cd"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "phatarian.effect.smoke",
+  "type": "effect",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Smoke",
+  "order": 20,
+  "aliases": [
+    "smoke"
+  ],
+  "tags": [
+    "particles"
+  ],
+  "behavior": "particles",
+  "position": [
+    0,
+    -0.85,
+    0
+  ],
+  "params": {
+    "maxParticles": 300,
+    "rate": 30,
+    "lifetimeMin": 3,
+    "lifetimeMax": 5,
+    "speedMin": 0.4,
+    "speedMax": 0.8,
+    "spread": 20,
+    "shape": "disc",
+    "shapeSize": [
+      0.2,
+      0,
+      0
+    ],
+    "gravity": 0.3,
+    "turbulence": 0.5,
+    "sizeStart": 0.4,
+    "sizeEnd": 1.4,
+    "colorStart": "#8a8a8a",
+    "colorEnd": "#3a3a3a",
+    "alphaStart": 0.35,
+    "blending": "normal"
+  }
+}

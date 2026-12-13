@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "type": "shader",
+  "resources": [
+    {
+      "id": "phatarian.shader.checker",
+      "type": "shader",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "UV checker",
+      "order": 40,
+      "contract": "surface@1",
+      "files": {
+        "fragment": "checker.frag"
+      },
+      "uniforms": [
+        {
+          "name": "uColorA",
+          "type": "vec3",
+          "default": [
+            0.9,
+            0.9,
+            0.9
+          ]
+        },
+        {
+          "name": "uColorB",
+          "type": "vec3",
+          "default": [
+            0.1,
+            0.1,
+            0.12
+          ]
+        },
+        {
+          "name": "uTiles",
+          "type": "float",
+          "default": 8
+        }
+      ],
+      "dependencies": [],
+      "hash": "eee10de8784c4f3a385847513f27d1f27e84c82004077f451712e1668ec75107"
+    },
+    {
+      "id": "phatarian.shader.fresnel-glow",
+      "type": "shader",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Fresnel glow",
+      "order": 20,
+      "contract": "surface@1",
+      "files": {
+        "fragment": "fresnel-glow.frag"
+      },
+      "uniforms": [
+        {
+          "name": "uColor",
+          "type": "vec3",
+          "default": [
+            0.3,
+            0.8,
+            1
+          ]
+        },
+        {
+          "name": "uPower",
+          "type": "float",
+          "default": 2.5
+        },
+        {
+          "name": "uIntensity",
+          "type": "float",
+          "default": 1.5
+        }
+      ],
+      "render": {
+        "transparent": true,
+        "depthWrite": false,
+        "blending": "additive",
+        "side": "double"
+      },
+      "dependencies": [],
+      "hash": "3f4a1126413c3fe3c5aac7960f64ca31da34369e989173cd68d8d7d2a21f0d8e"
+    },
+    {
+      "id": "phatarian.shader.gradient",
+      "type": "shader",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Height gradient",
+      "order": 30,
+      "contract": "surface@1",
+      "files": {
+        "fragment": "gradient.frag"
+      },
+      "uniforms": [
+        {
+          "name": "uColorA",
+          "type": "vec3",
+          "default": [
+            0.1,
+            0.15,
+            0.4
+          ]
+        },
+        {
+          "name": "uColorB",
+          "type": "vec3",
+          "default": [
+            1,
+            0.5,
+            0.2
+          ]
+        },
+        {
+          "name": "uHeight",
+          "type": "float",
+          "default": 2
+        }
+      ],
+      "dependencies": [],
+      "hash": "9e666310e0e96116b4583319be4504bcce11d4dc27a8ba3655aade6e577b08de"
+    },
+    {
+      "id": "phatarian.shader.particle-star",
+      "type": "shader",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Star sprite",
+      "order": 60,
+      "contract": "particle-sprite@1",
+      "files": {
+        "fragment": "particle-star.frag"
+      },
+      "uniforms": [],
+      "dependencies": [],
+      "hash": "bf62b79ead3bace8ea4c097becfbb57e38a041761e153e0ff87f9d1e022e5b9f"
+    },
+    {
+      "id": "phatarian.shader.ripple",
+      "type": "shader",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Ripple (custom vertex)",
+      "order": 50,
+      "contract": "surface@1",
+      "files": {
+        "fragment": "ripple.frag",
+        "vertex": "ripple.vert"
+      },
+      "uniforms": [
+        {
+          "name": "uColor",
+          "type": "vec3",
+          "default": [
+            0.9,
+            0.5,
+            0.3
+          ]
+        },
+        {
+          "name": "uAmplitude",
+          "type": "float",
+          "default": 0.06
+        }
+      ],
+      "dependencies": [],
+      "hash": "400df4cb98ba4baabe4eefef14cb90c4d1925ad5f76ce83359568c9950a1b87a"
+    },
+    {
+      "id": "phatarian.shader.waves",
+      "type": "shader",
+      "schemaVersion": 1,
+      "version": "1.0.0",
+      "label": "Waves",
+      "order": 10,
+      "contract": "surface@1",
+      "files": {
+        "fragment": "waves.frag"
+      },
+      "uniforms": [
+        {
+          "name": "uColor",
+          "type": "vec3",
+          "default": [
+            0.2,
+            0.7,
+            1
+          ]
+        },
+        {
+          "name": "uSpeed",
+          "type": "float",
+          "default": 2
+        },
+        {
+          "name": "uFrequency",
+          "type": "float",
+          "default": 20
+        }
+      ],
+      "dependencies": [],
+      "hash": "b0c8b147b3ae66d5d18a4abed7a4ffa8f9711ffcc949281f1e05553d1f5ce5a3"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "phatarian.material.ceramic",
+  "type": "material",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Glossy ceramic",
+  "order": 40,
+  "model": "standard",
+  "params": {
+    "baseColor": "#f2efe9",
+    "roughness": 0.12,
+    "metallic": 0
+  }
+}

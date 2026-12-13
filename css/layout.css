@@ -2,7 +2,7 @@
 .topbar{height:32px;display:flex;align-items:center;gap:5px;padding:0 8px;border-bottom:1px solid var(--line);background:#131619;position:relative;z-index:50}
 .brand{font-weight:750;letter-spacing:.09em;white-space:nowrap;margin-right:6px;font-size:11px}.brand span{color:var(--accent)}.spacer{flex:1}
 .menu{position:relative}.popover{position:absolute;top:26px;left:0;display:none;background:#161a1d;border:1px solid #3a444b;border-radius:6px;padding:6px;box-shadow:0 8px 24px #000a;z-index:60}
-.menu.open>.popover{display:grid}.popover.right{left:auto;right:0}.popover.cols{grid-template-columns:repeat(5,minmax(104px,auto));gap:8px}
+.menu.open>.popover{display:grid}.popover.right{left:auto;right:0}.popover.cols{grid-template-columns:repeat(4,minmax(112px,auto));gap:8px}
 .popover h4{margin:0 0 3px;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}.popover .grp{display:flex;flex-direction:column;gap:3px}
 .popover button{justify-content:flex-start;height:21px}.popover.right{min-width:170px;gap:3px}
 .layout{height:calc(100vh - 32px);display:grid;grid-template-columns:248px minmax(260px,1fr) 262px}
@@ -14,3 +14,5 @@
 #status{position:fixed;bottom:10px;right:276px;background:#151b;color:#dbe6e5;border:1px solid #ffffff25;border-radius:6px;padding:6px 9px;font-size:10.5px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:10;max-width:420px}#status.show{opacity:1}
 @media(max-width:950px){body{overflow:auto}.layout{height:auto;min-height:calc(100vh - 32px);grid-template-columns:1fr}.viewport-wrap{height:58vh;min-height:340px;grid-row:1}.sidebar,.sidebar.right{border:0;border-bottom:1px solid var(--line)}#status{right:10px}.popover.cols{grid-template-columns:repeat(2,minmax(110px,auto))}}
 @media(max-width:650px){.topbar{height:auto;min-height:32px;flex-wrap:wrap;padding:4px 8px}}
+
+.lib-list{display:flex;flex-direction:column;gap:3px}.lib-note{font-size:10px;color:var(--muted,#8a959c)}.lib-status{grid-column:1/-1;font-size:9.5px;color:#8a959c;border-top:1px solid #2a3238;padding-top:4px}.lib-status b{color:#e8b86a;font-weight:600}

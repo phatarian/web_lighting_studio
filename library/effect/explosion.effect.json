@@ -1,0 +1,47 @@
+{
+  "id": "phatarian.effect.explosion",
+  "type": "effect",
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "label": "Explosion",
+  "order": 50,
+  "aliases": [
+    "explosion"
+  ],
+  "tags": [
+    "physics"
+  ],
+  "behavior": "particles",
+  "position": [
+    0,
+    -0.9,
+    0
+  ],
+  "params": {
+    "maxParticles": 400,
+    "rate": 0,
+    "burst": 160,
+    "burstInterval": 3,
+    "lifetimeMin": 0.6,
+    "lifetimeMax": 1.6,
+    "speedMin": 3,
+    "speedMax": 9,
+    "spread": 180,
+    "shape": "sphere",
+    "shapeSize": [
+      0.1,
+      0,
+      0
+    ],
+    "gravity": -4,
+    "drag": 1.2,
+    "turbulence": 0.6,
+    "sizeStart": 0.5,
+    "sizeEnd": 0.15,
+    "colorStart": "#fff0b0",
+    "colorEnd": "#ff4000",
+    "floor": "bounce",
+    "floorY": 0,
+    "bounce": 0.3
+  }
+}
