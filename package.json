@@ -1,15 +1,17 @@
 {
   "name": "phatarian-lighting-studio",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Web-based 3D lighting and look-development studio (Three.js 0.170.0)",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 8000",
-    "test": "python3 tests/regression.py && python3 tests/regression_v11.py"
+    "library": "node tools/library.mjs",
+    "library:check": "node tools/library.mjs --check",
+    "test:unit": "node tests/library_unit.mjs",
+    "test": "npm run library:check && node tests/library_unit.mjs && python3 tests/regression.py && python3 tests/regression_v11.py && python3 tests/regression_v12.py"
   },
   "devDependencies": {
     "three": "0.170.0"
-  },
-  "license": "MIT"
+  }
 }

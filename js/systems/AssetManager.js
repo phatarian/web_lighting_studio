@@ -25,9 +25,9 @@ export class AssetManager {
       const b = new Uint8Array(e.bytes); for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true;
     }) || null;
   }
-  async registerBytes({ id, kind, fileName, mimeType = '', bytes }) {
+  async registerBytes({ id, kind, fileName, mimeType = '', bytes, libraryId }) {
     if (!id) { const dup = this.findDuplicate(kind, fileName, bytes); if (dup) return dup; }
-    const entry = { id: id || THREE.MathUtils.generateUUID(), kind, fileName, mimeType, bytes, byteLength: bytes.byteLength };
+    const entry = { id: id || THREE.MathUtils.generateUUID(), kind, fileName, mimeType, bytes, byteLength: bytes.byteLength, ...(libraryId ? { libraryId } : {}) };
     if (kind === 'hdri') {
       const url = URL.createObjectURL(new Blob([bytes]));
       try {

@@ -2,7 +2,7 @@ import { $ } from '../utils/Helpers.js';
 
 /** Sidebar bindings (add buttons, HDRI, renderer, camera, model file), toast, and DOM sync after history/import. Every change is a history command. */
 export class UIManager {
-  constructor({ bus, environment, rendererMgr, cameraMgr, orbit, objects, assets, history, shaders, animations, effects }) {
+  constructor({ bus, environment, rendererMgr, cameraMgr, orbit, objects, assets, history, shaders, animations, effects, library, selection }) {
     Object.assign(this, { bus, environment, rendererMgr, cameraMgr, orbit });
     bus.on('toast', msg => this.toast(msg));
     bus.on('settings:changed', () => this.sync());
@@ -10,13 +10,25 @@ export class UIManager {
 
     document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => objects.addLight(b.dataset.add));
     document.querySelectorAll('[data-object]').forEach(b => b.onclick = () => objects.add(b.dataset.object));
-    document.querySelectorAll('[data-effect]').forEach(b => b.onclick = () => objects.addEffect(b.dataset.effect));
     $('addModelBtn').onclick = () => $('modelFile').click();
     $('addGlslBtn').onclick = () => $('glslFile').click();
     $('glslFile').onchange = async e => {
       const files = [...e.target.files]; if (!files.length) return;
-      try { await shaders.addObject(files); this.toast('GLSL shader object added'); } catch (err) { console.error(err); this.toast('GLSL: ' + err.message); } finally { e.target.value = ''; }
+      try { this.#shaderResult(await shaders.addFromFiles(files, selection?.selected)); } catch (err) { console.error(err); this.toast('GLSL: ' + err.message); } finally { e.target.value = ''; }
     };
+    // Library-driven Add menu groups (Effect, Shader): built from the loaded library, so new resources appear without UI changes
+    const buildLibraryMenus = () => {
+      const btn = (d, attr, fn) => { const b = document.createElement('button'); b.textContent = d.label; b.dataset[attr] = d.id; if (d.description) b.dataset.tip = d.description; b.onclick = fn; return b; };
+      $('fxList').replaceChildren(...library.list('effect').map(d => btn(d, 'effect', () => { try { objects.addEffect(d.id); } catch (err) { console.error(err); this.toast('Effect: ' + err.message); } })));
+      $('shaderList').replaceChildren(...library.list('shader').filter(d => d.contract === 'surface@1').map(d => btn(d, 'shader', async () => {
+        try { this.#shaderResult(await shaders.addFromLibrary(d.id, selection?.selected)); } catch (err) { console.error(err); this.toast('Shader: ' + err.message); }
+      })));
+      if (!library.list('effect').length) $('fxList').replaceChildren(Object.assign(document.createElement('span'), { className: 'lib-note', textContent: 'No effects available' }));
+      const sum = library.summary(), n = sum.counts, bad = sum.errors.length;
+      $('libStatus').innerHTML = `Library: ${n.effect} effects · ${n.animation} animations · ${n.material} materials · ${n.shader} shaders` + (bad ? ` · <b title=\"${sum.errors.map(e => (e.id + ': ' + e.message).replace(/\"/g, "'")).join('\n')}\">${bad} skipped</b>` : '');
+      if (bad) this.toast(`Library: ${bad} resource(s) skipped (see console)`);
+    };
+    bus.on('library:loaded', buildLibraryMenus); if (library.loaded) buildLibraryMenus();
     // Play / pause for animations + effects
     $('playBtn').onclick = () => animations.setPlaying(!animations.playing);
     $('timeResetBtn').onclick = () => { animations.resetTime(); effects.restartAll(); };
@@ -65,6 +77,7 @@ export class UIManager {
     };
     this.sync();
   }
+  #shaderResult(r) { this.toast(r.created ? 'GLSL shader object added' : `Shader applied to ${r.object.name} (all material slots)`); }
   toast(msg) {
     const el = $('status'); el.textContent = msg; el.classList.add('show');
     clearTimeout(this.timer); this.timer = setTimeout(() => el.classList.remove('show'), 2800);

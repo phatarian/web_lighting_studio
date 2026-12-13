@@ -37,7 +37,7 @@ export class SelectionManager {
     this.rendererMgr.setOutlined(meshes);
   }
   #onPointerDown(e) {
-    if (e.button !== 0 || this.transform.dragging) return;
+    if (e.button !== 0 || e.altKey || this.transform.dragging) return;       // Alt + drag navigates the viewport; it never picks
     const sm = this.sceneMgr, rect = this.rendererMgr.domElement.getBoundingClientRect();
     this.pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     sm.scene.updateMatrixWorld();                                   // picks must use the current transforms, not the last drawn frame

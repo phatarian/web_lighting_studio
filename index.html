@@ -23,13 +23,11 @@
       <div class="grp"><h4>Object</h4>
         <button data-object="sphere">Sphere</button><button data-object="cube">Cube</button><button data-object="torus">Torus Knot</button><button data-object="plane">Ground</button>
         <button id="addModelBtn">Load GLB / GLTF…</button></div>
-      <div class="grp"><h4>Effect Particle</h4>
-        <button data-effect="fire">Fire</button><button data-effect="smoke">Smoke</button><button data-effect="magic">Magic</button><button data-effect="rain">Rain</button></div>
-      <div class="grp"><h4>Effect Physic</h4>
-        <button data-effect="explosion">Explosion</button><button data-effect="impact">Impact</button><button data-effect="debris">Falling debris</button></div>
-      <div class="grp"><h4>Shader</h4>
-        <button id="addGlslBtn">Load GLSL…</button>
+      <div class="grp"><h4>Effect</h4><div class="lib-list" id="fxList"><span class="lib-note">Loading library…</span></div></div>
+      <div class="grp"><h4>Shader</h4><div class="lib-list" id="shaderList"></div>
+        <button id="addGlslBtn" data-tip="Load your own .frag / .vert files. Applied to the selected object (all of its material slots); with nothing selected a new Sphere is created.">Load GLSL…</button>
         <button id="addTslBtn" class="dis" data-tip="TSL (Three Shading Language) only runs on the WebGPU renderer. This app uses the WebGL renderer, so TSL is not available. Use GLSL.">Load TSL (WebGPU only)</button></div>
+      <div class="lib-status" id="libStatus"></div>
     </div>
   </div>
   <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
@@ -94,7 +92,7 @@
   <div id="viewport"></div>
   <div class="viewport-label" id="viewportLabel">WEBGL · SELECT</div>
   <div class="playbar"><button id="playBtn" title="Play / pause animations and effects">⏸</button><button id="timeResetBtn" title="Restart time">⏮</button><span class="small" id="timeLabel">0.0s</span></div>
-  <div class="viewport-help"><kbd>Q</kbd> Select · <kbd>W</kbd> Move · <kbd>E</kbd> Rotate · <kbd>R</kbd> Scale · <kbd>F</kbd> Focus · <kbd>Del</kbd> Delete · <kbd>Ctrl Z</kbd> Undo</div>
+  <div class="viewport-help"><kbd>Q</kbd> Select · <kbd>W</kbd> Move · <kbd>E</kbd> Rotate · <kbd>R</kbd> Scale · <kbd>F</kbd> Focus · <kbd>Del</kbd> Delete · <kbd>Ctrl Z</kbd> Undo<br><kbd>Alt</kbd>+LMB Rotate · <kbd>Alt</kbd>+MMB Pan · Scroll / <kbd>Alt</kbd>+RMB Zoom · <kbd>Shift</kbd>+RMB Rotate HDRI</div>
 </section>
 <aside class="sidebar right">
   <section class="sec" id="cameraSec">

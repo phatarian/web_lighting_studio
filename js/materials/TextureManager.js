@@ -17,7 +17,7 @@ export class TextureManager {
     const t = new THREE.Texture(e.image); t.name = e.fileName; t.userData.phatarianAssetId = assetId;
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = SRGB.has(slot) ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4;
     t.flipY = p.flipY ?? true; t.channel = p.channel ?? 0;
-    if (p.repeat) t.repeat.fromArray(p.repeat); if (p.offset) t.offset.fromArray(p.offset); if (p.rotation) t.rotation = p.rotation;
+    if (p.scale ?? p.repeat) t.repeat.fromArray(p.scale ?? p.repeat); if (p.offset) t.offset.fromArray(p.offset); if (p.rotation) t.rotation = p.rotation;
     if (p.sourceUuid) t.source.uuid = p.sourceUuid;
     t.needsUpdate = true; return t;
   }
@@ -29,12 +29,17 @@ export class TextureManager {
     return t;
   }
   remove(material, slot, mesh) { if (material[slot]) this.#set(material, slot, null, 'Remove texture', mesh); }
+  /** Adding a map has to leave the material in a state where the map is visible: an alpha map needs transparency, an emissive map needs a non-black emissive color. */
+  #sideEffects(material, slot) {
+    if (slot === 'alphaMap') material.transparent = true;
+    if (slot === 'emissiveMap' && material.emissive && material.emissive.getHex() === 0) material.emissive.setHex(0xffffff);
+  }
   #set(material, slot, tex, label, mesh) {
-    const old = material[slot], entry = this.materials.entry(material), was = entry.removed.has(slot);
-    const done = () => { material.needsUpdate = true; this.bus.emit('material:assigned', mesh); };
+    const old = material[slot], entry = this.materials.entry(material), was = entry.removed.has(slot), before = this.materials.capture(material);
+    const done = () => { material.needsUpdate = true; this.materials.reapply(material); this.bus.emit('material:assigned', mesh); };
     this.history.execute(new Command(label,
-      () => { material[slot] = tex; if (tex) entry.removed.delete(slot); else entry.removed.add(slot); done(); },
-      () => { material[slot] = old; if (was) entry.removed.add(slot); else entry.removed.delete(slot); done(); }));
+      () => { material[slot] = tex; if (tex) { entry.removed.delete(slot); this.#sideEffects(material, slot); } else entry.removed.add(slot); done(); },
+      () => { material[slot] = old; if (was) entry.removed.add(slot); else entry.removed.delete(slot); this.materials.applyState(material, before); done(); }));
   }
   capture(t) { return { channel: t.channel, repeat: t.repeat.toArray(), offset: t.offset.toArray(), rotation: t.rotation, flipY: t.flipY }; }
   applyState(material, t, s) {

@@ -53,7 +53,7 @@ export class SerializationManager {
         e.modelRoot = r ? r.uuid : o.userData.phatarianModelRoot; e.modelPath = o.userData.phatarianPath;
       }
       if (kind === 'primitive') e.primitive = { type: o.userData.phatarianType };
-      if (kind === 'effect') e.effect = { preset: o.userData.phatarianEffect.preset, params: o.userData.phatarianEffect.params };
+      if (kind === 'effect') { const fx = o.userData.phatarianEffect; e.effect = { preset: fx.preset, kind: fx.kind, ...(fx.refs ? { refs: fx.refs } : {}), params: fx.params }; }
       if (o.userData.phatarianAnimations?.length) e.animations = o.userData.phatarianAnimations;
       if (o.userData.phatarianClips) e.clips = o.userData.phatarianClips;
       if (o.geometry) e.geometry = kind === 'primitive' ? { type: o.geometry.type, parameters: o.geometry.parameters } : { type: o.geometry.type };
@@ -83,7 +83,7 @@ export class SerializationManager {
     for (const id of usedAssets) {
       const a = this.assets.get(id);
       if (!a) { issues.push({ path: `$.assets["${id}"]`, problem: 'missing asset reference (asset is not in the registry)', fatal: true }); continue; }
-      assets.push({ id: a.id, kind: a.kind, fileName: a.fileName, mimeType: a.mimeType, byteLength: a.byteLength });
+      assets.push({ id: a.id, kind: a.kind, fileName: a.fileName, mimeType: a.mimeType, byteLength: a.byteLength, ...(a.libraryId ? { libraryId: a.libraryId } : {}) });
     }
     if (!env.assetId && env.hdriFile) { assets.push({ id: 'missing-hdri', kind: 'hdri', fileName: env.hdriFile, mimeType: '', byteLength: null }); env.assetId = 'missing-hdri'; }
 
@@ -137,6 +137,13 @@ export class SerializationManager {
     for (const a of raw.assets || []) { const b = a.path && files.get(a.path); if (b) bundleAssets.set(a.id, { ...a, bytes: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }); }
     return this.importDocument(raw, { bundleAssets });
   }
+  /** A shader asset that came from the library: rebuilt from the library's GLSL when the file name matches one of the resource's files. */
+  async #libraryAsset(a) {
+    const res = this.library?.get(a.libraryId); if (!res || res.type !== 'shader') return null;
+    const src = this.library.shaderSource(a.libraryId), role = res.files.fragment === a.fileName ? 'fragment' : res.files.vertex === a.fileName ? 'vertex' : null;
+    if (!role || !src[role]) return null;
+    return this.assets.registerBytes({ id: a.id, kind: 'shader', fileName: a.fileName, mimeType: a.mimeType, bytes: new TextEncoder().encode(src[role]).buffer, libraryId: a.libraryId });
+  }
   async relinkAsset(assetId, file) {
     if (!this.pending) throw new Error('Nothing to relink');
     const rec = this.pending.doc.assets.find(a => a.id === assetId); if (!rec) throw new Error('Unknown asset');
@@ -144,12 +151,14 @@ export class SerializationManager {
     return this.importDocument(this.pending.doc, { bundleAssets: this.pending.bundleAssets });
   }
   async importDocument(raw, { bundleAssets } = {}) {
+    await this.library?.ready;                                                       // effects / animations / shaders resolve against the library
     const { doc, report } = migrateDocument(raw), v = validateDocument(doc);
     if (v.errors.length) throw new Error(`Invalid scene file: ${v.errors.slice(0, 3).join('; ')}${v.errors.length > 3 ? ` (+${v.errors.length - 3} more)` : ''}`);
     const resolved = new Map();
     for (const a of doc.assets) {
       let entry = this.assets.resolve(a);
       if (!entry && bundleAssets?.has(a.id)) entry = await this.assets.registerBytes({ id: a.id, kind: a.kind, fileName: a.fileName, mimeType: a.mimeType, bytes: bundleAssets.get(a.id).bytes });
+      if (!entry && a.kind === 'shader' && a.libraryId) entry = await this.#libraryAsset(a);   // library GLSL is re-linked by id, no file needed
       if (entry) resolved.set(a.id, entry);
       else {
         const users = doc.entities.filter(e => e.asset?.assetId === a.id).map(e => e.name);
@@ -175,7 +184,7 @@ export class SerializationManager {
         for (const n of m.nodes.values()) n.userData.phatarianModelRoot = e.uuid;
       } else if (e.kind === 'primitive') obj = this.objects.createPrimitive(e.primitive.type, e.name, e.geometry?.parameters || {});
       else if (e.kind === 'light') obj = this.lighting.createLight(lightType(e.light.type), e.name);
-      else if (e.kind === 'effect') obj = this.effects.create(e.effect.preset, e.name, e.effect.params);
+      else if (e.kind === 'effect') { try { obj = this.effects.create(e.effect.preset, e.name, e.effect.params, { kind: e.effect.kind, refs: e.effect.refs }); } catch (err) { report.warnings.push(`Effect "${e.name}" could not be restored: ${err.message}`); continue; } }
       else if (e.kind !== 'node') { report.unsupported.push(`Entity "${e.name}" has unsupported kind "${e.kind}"`); continue; }
       if (obj) { obj.uuid = e.uuid; this.#applyEntity(obj, e); byUuid.set(e.uuid, obj); }
     }
@@ -222,7 +231,7 @@ export class SerializationManager {
       if (rec.shader) {
         const fE = resolved.get(rec.shader.fragmentAssetId), vE = rec.shader.vertexAssetId ? resolved.get(rec.shader.vertexAssetId) : null;
         const sl = (rec.slots || []).map(s => ({ mesh: byUuid.get(s.entity), slot: s.slot })).filter(s => s.mesh?.isMesh);
-        if (fE && sl.length) { const m = this.shaders.createMaterial({ vertexId: vE?.id ?? null, fragmentId: fE.id, uniforms: rec.shader.uniforms }); m.uuid = rec.uuid; m.name = rec.name; for (const s of sl) put(s.mesh, s.slot, m); }
+        if (fE && sl.length) { const m = this.shaders.createMaterial({ vertexId: vE?.id ?? null, fragmentId: fE.id, uniforms: rec.shader.uniforms, libraryId: rec.shader.libraryId ?? null, render: rec.shader.render ?? null }); m.uuid = rec.uuid; m.name = rec.name; for (const s of sl) put(s.mesh, s.slot, m); }
         continue;
       }
       const slots = (rec.slots || []).map(s => ({ mesh: byUuid.get(s.entity), slot: s.slot })).filter(s => s.mesh?.isMesh && get(s.mesh, s.slot));
@@ -234,15 +243,16 @@ export class SerializationManager {
       if (mat.type !== rec.type) report.warnings.push(`Material "${rec.name || rec.uuid}" is ${mat.type} in the model but ${rec.type} in the file; values applied where supported`);
       mat.uuid = rec.uuid; this.materials.restoreDescription(mat, rec);
       for (const tx of rec.textures || []) {
-        const uvp = { channel: tx.channel, repeat: tx.repeat, offset: tx.offset, rotation: tx.rotation, flipY: tx.flipY, sourceUuid: tx.sourceUuid };
+        const uvp = { channel: tx.channel, repeat: tx.scale ?? tx.repeat, offset: tx.offset, rotation: tx.rotation, flipY: tx.flipY, sourceUuid: tx.sourceUuid };
         if (tx.assetId) {                                                                          // user texture: rebuilt from its asset
           const a = resolved.get(tx.assetId);
           if (a) { const t = this.textures.create(a.id, tx.slot, uvp); t.uuid = tx.uuid; mat[tx.slot] = t; mat.needsUpdate = true; }
           continue;
         }
         const t = mat[tx.slot];                                                                    // GLB texture: keep identity and UV edits
-        if (t) { t.uuid = tx.uuid; if (tx.sourceUuid && t.source) t.source.uuid = tx.sourceUuid; if (tx.channel !== undefined) t.channel = tx.channel; if (tx.repeat) t.repeat.fromArray(tx.repeat); if (tx.offset) t.offset.fromArray(tx.offset); if (tx.rotation !== undefined) t.rotation = tx.rotation; }
+        if (t) { t.uuid = tx.uuid; if (tx.sourceUuid && t.source) t.source.uuid = tx.sourceUuid; if (tx.channel !== undefined) t.channel = tx.channel; if (tx.scale ?? tx.repeat) t.repeat.fromArray(tx.scale ?? tx.repeat); if (tx.offset) t.offset.fromArray(tx.offset); if (tx.rotation !== undefined) t.rotation = tx.rotation; }
       }
+      this.materials.reapply(mat);                                                                 // maps are in place now: sync channel selection patch
     }
   }
 }

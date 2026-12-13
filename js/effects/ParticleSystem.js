@@ -7,8 +7,9 @@ const Z = new THREE.Vector3(0, 0, 1), c0 = new THREE.Color(), c1 = new THREE.Col
 
 /** CPU particle simulation (seeded, deterministic) drawn as one THREE.Points. */
 export class ParticleSystem {
-  constructor(params) {
-    this.points = new THREE.Points(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { uScale: { value: 400 } }, transparent: true, depthWrite: false }));
+  /** `fragmentShader` (optional) is a library shader following the particle-sprite@1 contract: varying vec4 vColor, gl_PointCoord, uniform float uTime. */
+  constructor(params, { fragmentShader } = {}) {
+    this.points = new THREE.Points(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: fragmentShader || FRAG, uniforms: { uScale: { value: 400 }, uTime: { value: 0 } }, transparent: true, depthWrite: false }));
     this.points.frustumCulled = false; this.points.raycast = () => {}; this.points.name = 'particles';
     this.p = null; this.setParams(params);
   }

@@ -14,11 +14,12 @@ export class Inspector {
   #live = [];
   constructor(deps) {
     Object.assign(this, deps);
-    this.materialPanel = new MaterialPanel({ materials: deps.materials, textures: deps.textures, shaders: deps.shaders, bus: deps.bus });
+    this.materialPanel = new MaterialPanel({ materials: deps.materials, textures: deps.textures, shaders: deps.shaders, templates: deps.materialTemplates, library: deps.library, bus: deps.bus });
     this.effectPanel = new EffectPanel({ effects: deps.effects, history: deps.history });
-    this.animationPanel = new AnimationPanel({ animations: deps.animations, history: deps.history, bus: deps.bus });
+    this.animationPanel = new AnimationPanel({ animations: deps.animations, library: deps.library, history: deps.history, bus: deps.bus });
     deps.bus.on('selection:changed', () => this.render());
     deps.bus.on('material:assigned', () => this.render());
+    deps.bus.on('library:loaded', () => this.render());
     deps.bus.on('transform:changed', () => this.#refreshLive());
   }
   #refreshLive() { for (const l of this.#live) if (l.input !== document.activeElement) l.input.value = fmt(l.get()); }

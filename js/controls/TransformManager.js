@@ -17,6 +17,8 @@ export class TransformManager {
     });
   }
   get dragging() { return this.controls.dragging; }
+  /** Off while Alt-navigating the viewport, so Alt + drag never grabs the gizmo. */
+  setInputEnabled(on) { this.controls.enabled = on; }
   attach(obj) { this.target = obj; if (this.tool !== 'select') this.controls.attach(obj); }
   detach() { this.target = null; this.controls.detach(); }
   setTool(mode) {
